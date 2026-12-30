@@ -1,0 +1,181 @@
+{
+ "schema": "faultline/1",
+ "plugin_version": "1.0.0",
+ "volatility_version": "2.28.2",
+ "kernel_release": "6.12.117+deb13-cloud-amd64",
+ "tasks_examined": 58,
+ "contexts": [
+  {
+   "address": "0xffff8f35c538c000",
+   "mm": "0xffff8f35c4058580",
+   "features": [],
+   "api_ready": true,
+   "user_mode_only": false,
+   "released": false,
+   "refcount": 2,
+   "files": {
+    "0xffff8f35c4b6e480": {
+     "f_count": 1
+    }
+   },
+   "targets": [
+    {
+     "pid": 131,
+     "tid": 131,
+     "comm": "victim-app",
+     "uid": 0,
+     "task": "0xffff8f35c52f0000",
+     "in_task_list": true
+    }
+   ],
+   "ranges": [
+    {
+     "start": "0x7efd2592d000",
+     "end": "0x7efd2593d000",
+     "pages": 16,
+     "resident_pages": 3,
+     "modes": [
+      "missing"
+     ],
+     "vma": "0xffff8f35c53564d0",
+     "evidence": [
+      {
+       "field": "task_struct.mm",
+       "at": "0xffff8f35c52f0900",
+       "value": "0xffff8f35c4058580"
+      },
+      {
+       "field": "vm_area_struct.vm_mm",
+       "at": "0xffff8f35c53564e0",
+       "value": "0xffff8f35c4058580"
+      },
+      {
+       "field": "vm_area_struct.vm_flags",
+       "at": "0xffff8f35c53564f0",
+       "value": "0x8100273"
+      },
+      {
+       "field": "vm_area_struct.vm_userfaultfd_ctx.ctx",
+       "at": "0xffff8f35c5356578",
+       "value": "0xffff8f35c538c000"
+      },
+      {
+       "field": "userfaultfd_ctx.mm",
+       "at": "0xffff8f35c538c0a8",
+       "value": "0xffff8f35c4058580"
+      }
+     ]
+    }
+   ],
+   "holders": [
+    {
+     "pid": 130,
+     "tid": 130,
+     "comm": "remote-pager",
+     "uid": 0,
+     "task": "0xffff8f35c52f6100",
+     "in_task_list": true,
+     "fd": 4,
+     "file": "0xffff8f35c4b6e480",
+     "table": "0xffff8f35c42378c0",
+     "table_shared": false,
+     "evidence": [
+      {
+       "field": "task_struct.files",
+       "at": "0xffff8f35c52f6ce8",
+       "value": "0xffff8f35c42378c0"
+      },
+      {
+       "field": "files_struct.fdt->fd[4]",
+       "at": "0xffff8f35c4237980",
+       "value": "0xffff8f35c4b6e480"
+      },
+      {
+       "field": "file.f_op",
+       "at": "0xffff8f35c4b6e490",
+       "value": "0xffffffffa06492c0"
+      },
+      {
+       "field": "file.private_data",
+       "at": "0xffff8f35c4b6e4a0",
+       "value": "0xffff8f35c538c000"
+      }
+     ],
+     "role": "waiting",
+     "waiting_via": "read"
+    }
+   ],
+   "in_flight": [],
+   "faults": [
+    {
+     "address": "0x7efd25930000",
+     "access": "read",
+     "reason": "missing",
+     "state": "read",
+     "thread": {
+      "pid": 131,
+      "tid": 132,
+      "comm": "fault-thread",
+      "uid": 0,
+      "task": "0xffff8f35c52f1840",
+      "in_task_list": true
+     },
+     "evidence": [
+      {
+       "field": "userfaultfd_ctx.fault_wqh entry",
+       "at": "0xffffd20f4060bd78",
+       "value": "0xffff8f35c538c000"
+      },
+      {
+       "field": "wait_queue_entry.private",
+       "at": "0xffffd20f4060bd58",
+       "value": "0xffff8f35c52f1840"
+      },
+      {
+       "field": "userfaultfd_wait_queue.msg.arg.pagefault.address",
+       "at": "0xffffd20f4060bd40",
+       "value": "0x7efd25930000"
+      }
+     ]
+    }
+   ],
+   "events": [],
+   "waiters": [
+    {
+     "via": "read",
+     "thread": {
+      "pid": 130,
+      "tid": 130,
+      "comm": "remote-pager",
+      "uid": 0,
+      "task": "0xffff8f35c52f6100",
+      "in_task_list": true
+     },
+     "evidence": [
+      {
+       "field": "wait_queue_entry.func",
+       "at": "0xffffd20f405f3a08",
+       "value": "0xffffffff9f70dfc0"
+      },
+      {
+       "field": "wait_queue_entry.private",
+       "at": "0xffffd20f405f3a00",
+       "value": "0xffff8f35c52f6100"
+      }
+     ]
+    }
+   ],
+   "accounting": {
+    "file_refs_kernel": 1,
+    "file_refs_found": 1,
+    "context_refs_kernel": 2,
+    "context_refs_found": 2,
+    "complete": true
+   },
+   "withheld": null,
+   "relation": "cross-process",
+   "summary": "Page faults of victim-app (131) can be answered only from outside, by remote-pager (130); 1 thread frozen on a fault"
+  }
+ ],
+ "unknowns": []
+}

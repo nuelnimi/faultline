@@ -1,0 +1,70 @@
+{
+ "set": "headline",
+ "image_sha256": "1ecec215846581dee14f0a8a3344771455109324340676c4e138bde285c04906",
+ "mem_mib": 128,
+ "acquisition": "QEMU stop + pmemsave (raw, CPUs paused)",
+ "records": [
+  {
+   "kind": "intent",
+   "scenario": "C",
+   "target_pid": 131,
+   "start": 139625722204160,
+   "end": 139625722269696,
+   "missing": 1,
+   "wp": 0,
+   "minor": 0
+  },
+  {
+   "kind": "withheld",
+   "scenario": "C",
+   "reader_pid": 130,
+   "address": 139625722216448
+  },
+  {
+   "kind": "waiter",
+   "scenario": "C",
+   "pid": 130,
+   "via": "read"
+  },
+  {
+   "kind": "kernel",
+   "version": "Linux version 6.12.117+deb13-cloud-amd64 (debian-kernel@lists.debian.org) (x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 SMP PREEMPT_DYNAMIC Debian 6.12.117-1 (2026-11-12)"
+  },
+  {
+   "kind": "holder",
+   "pid": 130,
+   "comm": "remote-pager",
+   "fd": 4,
+   "same_file_group": 0,
+   "pending": 0,
+   "total": 1
+  },
+  {
+   "kind": "sleeping",
+   "pid": 130,
+   "tid": 130,
+   "comm": "remote-pager",
+   "wchan": "userfaultfd_read_iter"
+  },
+  {
+   "kind": "range",
+   "pid": 131,
+   "start": 139625722204160,
+   "end": 139625722269696,
+   "missing": 1,
+   "wp": 0,
+   "minor": 0,
+   "resident_pages": 3
+  },
+  {
+   "kind": "sleeping",
+   "pid": 131,
+   "tid": 132,
+   "comm": "fault-thread",
+   "wchan": "handle_userfault"
+  },
+  {
+   "kind": "ready"
+  }
+ ]
+}

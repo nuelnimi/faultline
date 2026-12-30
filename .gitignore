@@ -1,0 +1,8 @@
+.venv/
+.work/
+.tools/
+samples/*.raw
+samples/*.partial
+__pycache__/
+.DS_Store
+dist/

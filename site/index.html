@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FaultLine</title>
+<meta name="description" content="A Volatility 3 plugin that finds which process can supply another process's memory on Linux, from one memory image.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0b'/%3E%3Cpath d='M19 3l-6 11 6 4-6 11' fill='none' stroke='%23ff5a36' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#explore">Skip to the explorer</a>
+
+<header class="hero" id="top">
+  <canvas id="ram" aria-hidden="true"></canvas>
+  <div class="hero-text">
+    <h1>Find who’s feeding another program its memory.</h1>
+    <p>On Linux, one process can quietly decide what another one reads. FaultLine finds them both in a single memory image and shows the kernel pointers that prove it.</p>
+    <div class="actions">
+      <a class="button solid" href="#explore">Open the real case</a>
+      <a class="button" href="#run">Run it yourself</a>
+    </div>
+  </div>
+  <p class="callout" id="callout" hidden></p>
+</header>
+
+<main>
+<section class="story" id="story" aria-label="How it works">
+  <div class="stage" data-step="0">
+    <div class="captions">
+      <div class="caption"><h2>A program reaches for memory that isn’t there yet.</h2><p>Linux stops the thread until somebody supplies the page.</p></div>
+      <div class="caption"><h2>Usually the kernel does. With userfaultfd, another process can.</h2><p>Whoever holds the descriptor chooses what each missing page contains.</p></div>
+      <div class="caption"><h2>Then the program closes its own copy.</h2><p>Its open files look ordinary. The other process is still in charge.</p></div>
+      <div class="caption"><h2>The kernel still has to remember.</h2><p>FaultLine follows its pointers from the frozen thread to the process that hasn’t answered.</p></div>
+    </div>
+    <div class="scene" aria-hidden="true">
+      <div class="proc target">
+        <b>victim-app</b>
+        <div class="pages" id="pages"></div>
+        <span class="fd">userfaultfd</span><span class="none">Not among its open files</span>
+      </div>
+      <div class="wire"><i></i><span>kernel</span></div>
+      <div class="proc outsider">
+        <b>remote-pager</b>
+        <div class="source"><i></i><i></i><i></i></div>
+        <span class="fd">userfaultfd</span>
+      </div>
+    </div>
+    <div class="ticks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  </div>
+</section>
+
+<section class="explore" id="explore">
+  <div class="head">
+    <h2 class="reveal">Open a case</h2>
+    <p>These are real results from captured machines. Choose anything in the picture to see its proof.</p>
+  </div>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Case" id="cases"></div>
+    <label class="button" for="file">Open your own result<input type="file" id="file" accept=".json,application/json"></label>
+  </div>
+  <div class="case" id="case">
+    <div class="tabs" id="contexts" role="group" aria-label="Situations in this image"></div>
+    <div class="verdict" aria-live="polite"><h3 id="summary"></h3><p id="account"></p></div>
+    <div class="graph" id="graph"><svg id="links" aria-hidden="true"></svg><div class="col" id="left"></div><div class="col mid" id="mid"></div><div class="col" id="right"></div></div>
+    <div class="proof" id="proof" aria-live="polite"></div>
+    <div class="unknowns" id="unknowns"></div>
+  </div>
+  <p class="note" id="note" role="status"></p>
+</section>
+
+<section class="trust" id="proof-section">
+  <p class="lit" id="lit">FaultLine only repeats what the kernel wrote down. It names a process when independent records agree. When they don’t, it says so.</p>
+  <dl class="figures">
+    <div><dt>92 of 92</dt><dd>facts match what the live kernel reported before each capture. None missed, none false.</dd></div>
+    <div><dt>736</dt><dd>damage tests, each corrupting one piece of evidence. It never crashed, never invented a link and never hid that something was lost.</dd></div>
+    <div><dt>2 kernels</dt><dd>Linux 6.12 and 6.1, which arrange these structures differently. Nothing is hard-coded to either.</dd></div>
+  </dl>
+  <div class="limits">
+    <h2 class="reveal">What it won’t tell you</h2>
+    <ul>
+      <li><b>That something is malicious.</b> Virtual machines and live migration use the same feature every day.</li>
+      <li><b>Who sent the descriptor.</b> An image shows who holds it now, not how it got there.</li>
+      <li><b>Who answered earlier faults.</b> The kernel records who is waiting to answer, so that is what you see.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="run" id="run">
+  <h2 class="reveal">Run it yourself</h2>
+  <ol>
+    <li><div><h3>Check that it works</h3><p>Sets up Volatility, verifies the sample image and compares the result with the live machine.</p></div><div class="cmd"><code>./demo.sh</code><button type="button">Copy</button></div></li>
+    <li><div><h3>Point it at your image</h3><p>An x86-64 Linux image with a matching Volatility symbol table. Tested on Linux 6.1 and 6.12.</p></div><div class="cmd"><code>vol -p plugins -f memory.raw linux.faultline.FaultLine --graph</code><button type="button">Copy</button></div></li>
+    <li><div><h3>See the picture</h3><p>Drop the <code>faultline.json</code> it writes anywhere on this page. The file stays in your browser.</p></div><label class="button solid" for="file">Open faultline.json</label></li>
+  </ol>
+</section>
+</main>
+
+<footer><span class="mark">FAULT<i></i>LINE</span><p>A Volatility 3 plugin for Linux userfaultfd. Built for the 2026 Volatility Plugin Contest.</p></footer>
+
+<nav class="dock" aria-label="Page"><span class="pill" aria-hidden="true"></span><a href="#story">How it works</a><a href="#explore">Explore</a><a href="#proof-section">Proof</a><a href="#run">Run it</a></nav>
+<div class="drop" id="drop" hidden><p>Drop faultline.json to open it</p></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

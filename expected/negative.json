@@ -1,0 +1,9 @@
+{
+ "schema": "faultline/1",
+ "plugin_version": "1.0.0",
+ "volatility_version": "2.28.2",
+ "kernel_release": "6.12.117+deb13-cloud-amd64",
+ "tasks_examined": 55,
+ "contexts": [],
+ "unknowns": []
+}

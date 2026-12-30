@@ -1,0 +1,15 @@
+{
+ "set": "none",
+ "image_sha256": "97c0d6d97e56796e7956cf925adf41b354b467497ab44a43c41b16ae5641891f",
+ "mem_mib": 128,
+ "acquisition": "QEMU stop + pmemsave (raw, CPUs paused)",
+ "records": [
+  {
+   "kind": "kernel",
+   "version": "Linux version 6.12.117+deb13-cloud-amd64 (debian-kernel@lists.debian.org) (x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 SMP PREEMPT_DYNAMIC Debian 6.12.117-1 (2026-11-12)"
+  },
+  {
+   "kind": "ready"
+  }
+ ]
+}
