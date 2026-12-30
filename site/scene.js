@@ -86,7 +86,7 @@ window.makeWorld = (canvas, calm) => {
   scene.add(ground);
 
   /* ---- polished floor: a planar reflection, with shadows laid over it ------ */
-  const mirror = new Reflector(new THREE.PlaneGeometry(40, 24), {
+  const mirror = new Reflector(new THREE.PlaneGeometry(40, 64), {
     textureWidth: small ? 384 : 768, textureHeight: small ? 384 : 512, multisample: 0, clipBias: 0.002,
     shader: {
       name: "Floor", uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null } },
@@ -113,7 +113,7 @@ window.makeWorld = (canvas, calm) => {
     s.fragmentShader = s.fragmentShader.replace("void main() {", `varying vec3 vW; ${COMMON} void main() { if (!onGround(vW.xz)) discard;`)
       .replace(/}\s*$/, "gl_FragColor.a *= 1. - smoothstep(6., 12., length(vW.xz)); }");
   };
-  const catcher = new THREE.Mesh(new THREE.PlaneGeometry(40, 24), shade);
+  const catcher = new THREE.Mesh(new THREE.PlaneGeometry(40, 64), shade);
   catcher.rotation.x = -Math.PI / 2; catcher.position.y = 0.004; catcher.receiveShadow = true;
   scene.add(catcher);
 
@@ -139,9 +139,10 @@ window.makeWorld = (canvas, calm) => {
 
   // What lies under the ground, and the light that stands in the opening.
   const ribbon = (y0, y1, flat) => {
-    const pos = [], uv = [], index = [], n = 160;
+    // The lava runs further forward than the walls, because a tall phone sees more floor.
+    const pos = [], uv = [], index = [], n = flat ? 320 : 160;
     for (let i = 0; i <= n; i++) {
-      const z = -9 + (i / n) * 15, x = fault(z);
+      const z = -9 + (i / n) * (flat ? 30 : 15), x = fault(z);
       flat ? pos.push(x - 2.4, y0, z, x + 2.4, y0, z) : pos.push(x, y0, z, x, y1, z);
       uv.push(i / n, 0, i / n, 1);
       if (i < n) index.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
