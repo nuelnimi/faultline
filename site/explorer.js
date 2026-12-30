@@ -108,11 +108,14 @@
   };
 
   const connect = () => {
-    const svg = $("links"), frame = $("graph").getBoundingClientRect(), hub = $("mid").firstElementChild?.getBoundingClientRect();
+    // The panel may still be growing into place, so measure in its own units.
+    const svg = $("links"), scale = $("graph").getBoundingClientRect().width / $("graph").offsetWidth || 1;
+    const measure = (node) => { const r = node.getBoundingClientRect(); return { left: r.left / scale, right: r.right / scale, top: r.top / scale, bottom: r.bottom / scale, width: r.width / scale, height: r.height / scale }; };
+    const frame = measure($("graph")), hub = $("mid").firstElementChild && measure($("mid").firstElementChild);
     if (!hub) return;
     const stacked = matchMedia("(max-width: 760px)").matches;
     const paths = [...$("graph").querySelectorAll(".item")].map((item) => {
-      const left = item.closest(".col").id === "left", b = (stacked ? item.closest(".box") : item).getBoundingClientRect();
+      const left = item.closest(".col").id === "left", b = measure(stacked ? item.closest(".box") : item);
       let d;
       if (stacked) {
         const x = b.left + b.width / 2 - frame.left, hx = hub.left + hub.width / 2 - frame.left;
