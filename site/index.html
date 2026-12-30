@@ -3,109 +3,113 @@
 <head>
 <meta charset="utf-8">
 <title>FaultLine</title>
-<meta name="description" content="A Volatility 3 plugin that finds which process can supply another process's memory on Linux, from one memory image.">
+<meta name="description" content="A Volatility 3 plugin that finds which Linux process controls another process's memory, from one memory image.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0a0a0b">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0b'/%3E%3Cpath d='M19 3l-6 11 6 4-6 11' fill='none' stroke='%23ff5a36' stroke-width='3'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<meta name="theme-color" content="#fafafa">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%23ff6a3d'/%3E%3Cpath d='M18 0l-5 12 6 5-5 15' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#explore">Skip to the explorer</a>
+<canvas id="world" aria-hidden="true"></canvas>
+
+<div class="top">
+  <a class="logo" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10"/><path d="M18 0l-5 12 6 5-5 15"/></svg>FaultLine</a>
+  <a class="button" href="https://github.com/nuelnimi/faultline">GitHub</a>
+</div>
 
 <header class="hero" id="top">
-  <canvas id="ram" aria-hidden="true"></canvas>
-  <div class="hero-text">
-    <h1>Find who’s feeding another program its memory.</h1>
-    <p>On Linux, one process can quietly decide what another one reads. FaultLine finds them both in a single memory image and shows the kernel pointers that prove it.</p>
-    <div class="actions">
-      <a class="button solid" href="#explore">Open the real case</a>
-      <a class="button" href="#run">Run it yourself</a>
-    </div>
+  <h1><span class="say">Who decides what a program</span> <span class="swap" id="swap">reads?</span></h1>
+  <div class="lede">
+    <p>On Linux, one process can quietly feed another its memory. FaultLine finds them both in a single memory image, and proves it.</p>
+    <div class="actions"><a class="button solid" href="#explore">See a real case</a><a class="button" href="#run">Run it</a></div>
   </div>
-  <p class="callout" id="callout" hidden></p>
 </header>
 
 <main>
 <section class="story" id="story" aria-label="How it works">
-  <div class="stage" data-step="0">
-    <div class="captions">
-      <div class="caption"><h2>A program reaches for memory that isn’t there yet.</h2><p>Linux stops the thread until somebody supplies the page.</p></div>
-      <div class="caption"><h2>Usually the kernel does. With userfaultfd, another process can.</h2><p>Whoever holds the descriptor chooses what each missing page contains.</p></div>
-      <div class="caption"><h2>Then the program closes its own copy.</h2><p>Its open files look ordinary. The other process is still in charge.</p></div>
-      <div class="caption"><h2>The kernel still has to remember.</h2><p>FaultLine follows its pointers from the frozen thread to the process that hasn’t answered.</p></div>
-    </div>
-    <div class="scene" aria-hidden="true">
-      <div class="proc target">
-        <b>victim-app</b>
-        <div class="pages" id="pages"></div>
-        <span class="fd">userfaultfd</span><span class="none">Not among its open files</span>
-      </div>
-      <div class="wire"><i></i><span>kernel</span></div>
-      <div class="proc outsider">
-        <b>remote-pager</b>
-        <div class="source"><i></i><i></i><i></i></div>
-        <span class="fd">userfaultfd</span>
-      </div>
-    </div>
-    <div class="ticks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="stage">
+    <div class="caption"><h2>A program reaches for memory that isn’t there.</h2><p>Linux freezes it until somebody supplies the page.</p></div>
+    <div class="caption"><h2>That somebody can be another process.</h2><p>Whoever holds the userfaultfd descriptor chooses what each page contains.</p></div>
+    <div class="caption"><h2>Then the link disappears from view.</h2><p>The program closes its own copy. Its open files look ordinary.</p></div>
+    <div class="caption"><h2>The kernel still has to remember.</h2><p>FaultLine opens the ground and follows the pointers underneath.</p></div>
+    <div class="name" aria-hidden="true"><b>Fault</b><b>Line</b></div>
+    <span class="tag blue" id="tag-a">the program</span><span class="tag coral" id="tag-b">who feeds it</span>
   </div>
 </section>
 
-<section class="explore" id="explore">
-  <div class="head">
-    <h2 class="reveal">Open a case</h2>
-    <p>These are real results from captured machines. Choose anything in the picture to see its proof.</p>
-  </div>
-  <div class="bar">
-    <div class="seg" role="group" aria-label="Case" id="cases"></div>
-    <label class="button" for="file">Open your own result<input type="file" id="file" accept=".json,application/json"></label>
-  </div>
-  <div class="case" id="case">
-    <div class="tabs" id="contexts" role="group" aria-label="Situations in this image"></div>
-    <div class="verdict" aria-live="polite"><h3 id="summary"></h3><p id="account"></p></div>
-    <div class="graph" id="graph"><svg id="links" aria-hidden="true"></svg><div class="col" id="left"></div><div class="col mid" id="mid"></div><div class="col" id="right"></div></div>
-    <div class="proof" id="proof" aria-live="polite"></div>
-    <div class="unknowns" id="unknowns"></div>
+<div class="sheet">
+<section id="explore">
+  <div class="head"><h2 data-blur>See who’s in control</h2><p>Real results from captured machines. Choose anything to see its proof.</p></div>
+  <div class="frame" id="frame">
+    <div class="window">
+      <div class="bar"><div class="seg" role="group" aria-label="Case" id="cases"></div>
+        <div class="tools"><button type="button" class="button" id="replay">Replay the run</button><label class="button" for="file">Open your own<input type="file" id="file" accept=".json,application/json"></label></div></div>
+      <div class="case" id="case">
+        <div class="tabs" id="contexts" role="group" aria-label="Situations in this image"></div>
+        <div class="verdict" aria-live="polite"><h3 id="summary"></h3><p id="account"></p></div>
+        <div class="graph" id="graph"><svg id="links" aria-hidden="true"></svg><div class="col" id="left"></div><div class="col mid" id="mid"></div><div class="col" id="right"></div></div>
+        <div class="proof" id="proof" aria-live="polite"></div>
+        <div class="unknowns" id="unknowns"></div>
+      </div>
+      <button type="button" class="term" id="term" hidden aria-label="Skip the recorded run"><pre id="lines"></pre></button>
+    </div>
   </div>
   <p class="note" id="note" role="status"></p>
 </section>
 
-<section class="trust" id="proof-section">
-  <p class="lit" id="lit">FaultLine only repeats what the kernel wrote down. It names a process when independent records agree. When they don’t, it says so.</p>
-  <dl class="figures">
-    <div><dt>92 of 92</dt><dd>facts match what the live kernel reported before each capture. None missed, none false.</dd></div>
-    <div><dt>736</dt><dd>damage tests, each corrupting one piece of evidence. It never crashed, never invented a link and never hid that something was lost.</dd></div>
-    <div><dt>2 kernels</dt><dd>Linux 6.12 and 6.1, which arrange these structures differently. Nothing is hard-coded to either.</dd></div>
-  </dl>
+<section class="fed" id="fed">
+  <div class="head"><h2 data-blur>And what they fed it</h2><p>FaultLine searches every process for the same bytes. The original is often still there.</p></div>
+  <div class="match" id="match">
+    <article class="page blue"><header><b id="fed-a"></b><span id="fed-a-at"></span></header><pre id="fed-a-bytes"></pre></article>
+    <article class="page coral"><header><b id="fed-b"></b><span id="fed-b-at"></span></header><pre id="fed-b-bytes"></pre></article>
+    <p class="same" id="same"></p>
+  </div>
+</section>
+
+<section class="fool">
+  <div class="head"><h2 data-blur>Try to fool it</h2><p>Damage the evidence. These are the plugin’s real answers.</p></div>
+  <div class="bench">
+    <div class="picks" id="picks" role="group" aria-label="Kind of damage"></div>
+    <div class="answer" id="answer" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="proof-section">
+  <h2 data-blur>Checked against live machines</h2>
+  <dl class="figures" id="figures"></dl>
   <div class="limits">
-    <h2 class="reveal">What it won’t tell you</h2>
+    <h3>What it won’t claim</h3>
     <ul>
-      <li><b>That something is malicious.</b> Virtual machines and live migration use the same feature every day.</li>
-      <li><b>Who sent the descriptor.</b> An image shows who holds it now, not how it got there.</li>
-      <li><b>Who answered earlier faults.</b> The kernel records who is waiting to answer, so that is what you see.</li>
+      <li><b>That something is malicious.</b> Live migration uses the same feature every day.</li>
+      <li><b>Who copied a page.</b> Identical bytes show where the original lives, not who moved it.</li>
+      <li><b>Who sent the descriptor.</b> An image shows who holds it now.</li>
     </ul>
   </div>
 </section>
 
 <section class="run" id="run">
-  <h2 class="reveal">Run it yourself</h2>
+  <h2 data-blur>Run it yourself</h2>
   <ol>
-    <li><div><h3>Check that it works</h3><p>Sets up Volatility, verifies the sample image and compares the result with the live machine.</p></div><div class="cmd"><code>./demo.sh</code><button type="button">Copy</button></div></li>
-    <li><div><h3>Point it at your image</h3><p>An x86-64 Linux image with a matching Volatility symbol table. Tested on Linux 6.1 and 6.12.</p></div><div class="cmd"><code>vol -p plugins -f memory.raw linux.faultline.FaultLine --graph</code><button type="button">Copy</button></div></li>
-    <li><div><h3>See the picture</h3><p>Drop the <code>faultline.json</code> it writes anywhere on this page. The file stays in your browser.</p></div><label class="button solid" for="file">Open faultline.json</label></li>
+    <li><h3>Check it works</h3><p>Verifies a sample image and compares the result with the live machine.</p><div class="cmd"><code>./demo.sh</code><button type="button">Copy</button></div></li>
+    <li><h3>Use your image</h3><p>Any x86-64 image with a matching symbol table. Tested on Linux 6.1 and 6.12.</p><div class="cmd"><code>vol -p plugins -s symbols -f memory.raw linux.faultline.FaultLine --pages --graph</code><button type="button">Copy</button></div></li>
+    <li><h3>See the picture</h3><p>Drop <code>faultline.json</code> anywhere on this page. It stays in your browser.</p><label class="button solid" for="file">Open faultline.json</label></li>
   </ol>
 </section>
+</div>
 </main>
 
-<footer><span class="mark">FAULT<i></i>LINE</span><p>A Volatility 3 plugin for Linux userfaultfd. Built for the 2026 Volatility Plugin Contest.</p></footer>
+<footer><p class="big" aria-hidden="true"><b>Fault</b><b>Line</b></p><p>A Volatility 3 plugin, built for the 2026 Volatility Plugin Contest.</p></footer>
 
 <nav class="dock" aria-label="Page"><span class="pill" aria-hidden="true"></span><a href="#story">How it works</a><a href="#explore">Explore</a><a href="#proof-section">Proof</a><a href="#run">Run it</a></nav>
+<div class="ghost" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <div class="drop" id="drop" hidden><p>Drop faultline.json to open it</p></div>
 
 <script src="data.js"></script>
-<script src="app.js"></script>
+<script src="explorer.js"></script>
+<script src="vendor.js"></script>
+<script src="scene.js"></script>
+<script src="motion.js"></script>
 </body>
 </html>

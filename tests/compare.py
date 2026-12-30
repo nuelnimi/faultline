@@ -39,8 +39,13 @@ def facts(truth, graph):
         scenarios["C"] = SCENARIO_C[truth["set"]]
     active = {r["scenario"] for r in by["intent"]}
 
+    # Rss leaves out the shared zero page, so add the zero pages that were supplied.
+    def present(r):
+        zeros = {z["address"] for z in by["zeroed"] if z["pid"] == r["pid"]}
+        return r["resident_pages"] + sum(r["start"] <= a < r["end"] for a in zeros)
+
     yield "registered ranges", {
-        (r["pid"], r["start"], r["end"], modes(r), r["resident_pages"]) for r in by["range"]
+        (r["pid"], r["start"], r["end"], modes(r), present(r)) for r in by["range"]
     }, {
         (t["pid"], int(r["start"], 16), int(r["end"], 16), "+".join(r["modes"]), r["resident_pages"])
         for c in ctxs for t in c["targets"] for r in c["ranges"]
@@ -75,6 +80,23 @@ def facts(truth, graph):
     }
     yield "descriptors in transit", {(r["receiver_pid"], r["receiver_fd"]) for r in by["inflight"]}, {
         (r["pid"], r["fd"]) for c in ctxs for f in c["in_flight"] for r in f["receivers"]
+    }
+    # A page the target changed afterwards must not be traced; a zero page cannot be.
+    # Forked processes reuse addresses, so a page is identified by process as well.
+    group = {r["pid"]: r["same_file_group"] for r in by["holder"]}
+    altered = {(group.get(r["pid"]), r["address"]) for r in by["altered"]}
+    pages = [(c["targets"][0]["pid"], p) for c in ctxs if c["targets"]
+             for r in c["ranges"] for p in r["supplied"] or []]  # fmt: skip
+    yield "supplied pages traced to source", {
+        (r["pid"], r["address"], r["source"]) for r in by["supplied"]
+        if (group.get(r["pid"]), r["address"]) not in altered
+    }, {
+        (c["pid"], int(p["address"], 16), int(c["address"], 16)) for _, p in pages for c in p["copies"]
+    }
+    yield "supplied pages left untraced", {
+        (r["pid"], r["address"], "no-copy") for r in by["altered"]
+    } | {(r["pid"], r["address"], "zero") for r in by["zeroed"]}, {
+        (pid, int(p["address"], 16), p["origin"]) for pid, p in pages if not p["copies"]
     }
     yield "contexts fully accounted for", {(s,) for s in range(len(active))}, {
         (i,) for i, c in enumerate(ctxs) if c["accounting"]["complete"]

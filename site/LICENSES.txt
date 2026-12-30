@@ -1,0 +1,7 @@
+vendor.js bundles, unmodified:
+  three.js   MIT License, Copyright 2010-2026 three.js authors    https://github.com/mrdoob/three.js
+  GSAP       Standard "no charge" license, Copyright GreenSock    https://gsap.com/standard-license
+  Lenis      MIT License, Copyright darkroom.engineering          https://github.com/darkroomengineering/lenis
+fonts/ holds, under the SIL Open Font License 1.1:
+  Funnel Display and Funnel Sans, Copyright The Funnel Project Authors
+  JetBrains Mono, Copyright The JetBrains Mono Project Authors

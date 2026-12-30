@@ -1,25 +1,35 @@
 {
  "set": "matrix",
- "image_sha256": "a42a21abb64a1632c86ffd5ff7f1bc6acb0dd71c440553ce8448f81b33a9266f",
+ "image_sha256": "02b17372d6c8842e9e50b8b54d2b612858ed8750833eae0d5b6a31c492a59de6",
  "mem_mib": 128,
  "acquisition": "QEMU stop + pmemsave (raw, CPUs paused)",
  "records": [
   {
    "kind": "intent",
-   "scenario": "B",
-   "target_pid": 132,
-   "start": 140106265157632,
-   "end": 140106265190400,
+   "scenario": "C",
+   "target_pid": 134,
+   "start": 140667993612288,
+   "end": 140667993677824,
    "missing": 1,
    "wp": 0,
    "minor": 0
   },
   {
    "kind": "intent",
-   "scenario": "C",
-   "target_pid": 134,
-   "start": 140106265124864,
-   "end": 140106265190400,
+   "scenario": "B",
+   "target_pid": 132,
+   "start": 140667993645056,
+   "end": 140667993677824,
+   "missing": 1,
+   "wp": 0,
+   "minor": 0
+  },
+  {
+   "kind": "intent",
+   "scenario": "E",
+   "target_pid": 137,
+   "start": 140667993657344,
+   "end": 140667993677824,
    "missing": 1,
    "wp": 0,
    "minor": 0
@@ -32,20 +42,10 @@
   },
   {
    "kind": "intent",
-   "scenario": "E",
-   "target_pid": 137,
-   "start": 140106265169920,
-   "end": 140106265190400,
-   "missing": 1,
-   "wp": 0,
-   "minor": 0
-  },
-  {
-   "kind": "intent",
-   "scenario": "H",
-   "target_pid": 141,
-   "start": 140106265161728,
-   "end": 140106265190400,
+   "scenario": "D",
+   "target_pid": 135,
+   "start": 140667993661440,
+   "end": 140667993677824,
    "missing": 1,
    "wp": 0,
    "minor": 0
@@ -54,28 +54,8 @@
    "kind": "intent",
    "scenario": "D",
    "target_pid": 135,
-   "start": 140106265174016,
-   "end": 140106265190400,
-   "missing": 1,
-   "wp": 0,
-   "minor": 0
-  },
-  {
-   "kind": "intent",
-   "scenario": "F",
-   "target_pid": 139,
-   "start": 140106265141248,
-   "end": 140106265190400,
-   "missing": 1,
-   "wp": 0,
-   "minor": 0
-  },
-  {
-   "kind": "intent",
-   "scenario": "D",
-   "target_pid": 135,
-   "start": 140106265133056,
-   "end": 140106265165824,
+   "start": 140667993620480,
+   "end": 140667993653248,
    "missing": 1,
    "wp": 1,
    "minor": 0
@@ -84,11 +64,43 @@
    "kind": "intent",
    "scenario": "D",
    "target_pid": 135,
-   "start": 140106265104384,
-   "end": 140106265128960,
+   "start": 140667993591808,
+   "end": 140667993616384,
    "missing": 0,
    "wp": 0,
    "minor": 1
+  },
+  {
+   "kind": "intent",
+   "scenario": "F",
+   "target_pid": 140,
+   "start": 140667993628672,
+   "end": 140667993677824,
+   "missing": 1,
+   "wp": 0,
+   "minor": 0
+  },
+  {
+   "kind": "waiter",
+   "scenario": "F",
+   "pid": 139,
+   "via": "epoll"
+  },
+  {
+   "kind": "intent",
+   "scenario": "H",
+   "target_pid": 141,
+   "start": 140667993649152,
+   "end": 140667993677824,
+   "missing": 1,
+   "wp": 0,
+   "minor": 0
+  },
+  {
+   "kind": "unread",
+   "scenario": "D",
+   "target_pid": 135,
+   "address": 140667993669632
   },
   {
    "kind": "inflight",
@@ -97,28 +109,128 @@
    "receiver_fd": 3
   },
   {
-   "kind": "waiter",
-   "scenario": "F",
-   "pid": 138,
-   "via": "epoll"
+   "kind": "supplied",
+   "pid": 139,
+   "address": 140667993628672,
+   "source": 16859136
   },
   {
-   "kind": "unread",
-   "scenario": "D",
-   "target_pid": 135,
-   "address": 140106265182208
+   "kind": "supplied",
+   "pid": 133,
+   "address": 140667993612288,
+   "source": 16859136
+  },
+  {
+   "kind": "zeroed",
+   "pid": 132,
+   "address": 140667993645056
+  },
+  {
+   "kind": "supplied",
+   "pid": 139,
+   "address": 140667993632768,
+   "source": 16863232
+  },
+  {
+   "kind": "supplied",
+   "pid": 133,
+   "address": 140667993616384,
+   "source": 16863232
   },
   {
    "kind": "withheld",
    "scenario": "C",
    "reader_pid": 133,
-   "address": 140106265133056
+   "address": 140667993620480
   },
   {
    "kind": "waiter",
    "scenario": "C",
    "pid": 133,
    "via": "read"
+  },
+  {
+   "kind": "supplied",
+   "pid": 139,
+   "address": 140667993636864,
+   "source": 16867328
+  },
+  {
+   "kind": "supplied",
+   "pid": 139,
+   "address": 140667993640960,
+   "source": 16871424
+  },
+  {
+   "kind": "supplied",
+   "pid": 132,
+   "address": 140667993649152,
+   "source": 16859136
+  },
+  {
+   "kind": "supplied",
+   "pid": 132,
+   "address": 140667993653248,
+   "source": 16863232
+  },
+  {
+   "kind": "supplied",
+   "pid": 139,
+   "address": 140667993645056,
+   "source": 16875520
+  },
+  {
+   "kind": "supplied",
+   "pid": 132,
+   "address": 140667993657344,
+   "source": 16867328
+  },
+  {
+   "kind": "supplied",
+   "pid": 139,
+   "address": 140667993649152,
+   "source": 16879616
+  },
+  {
+   "kind": "supplied",
+   "pid": 139,
+   "address": 140667993653248,
+   "source": 16883712
+  },
+  {
+   "kind": "supplied",
+   "pid": 139,
+   "address": 140667993657344,
+   "source": 16887808
+  },
+  {
+   "kind": "supplied",
+   "pid": 139,
+   "address": 140667993661440,
+   "source": 16891904
+  },
+  {
+   "kind": "supplied",
+   "pid": 139,
+   "address": 140667993665536,
+   "source": 16896000
+  },
+  {
+   "kind": "supplied",
+   "pid": 139,
+   "address": 140667993669632,
+   "source": 16900096
+  },
+  {
+   "kind": "supplied",
+   "pid": 139,
+   "address": 140667993673728,
+   "source": 16904192
+  },
+  {
+   "kind": "altered",
+   "pid": 140,
+   "address": 140667993628672
   },
   {
    "kind": "kernel",
@@ -136,12 +248,12 @@
   {
    "kind": "range",
    "pid": 132,
-   "start": 140106265157632,
-   "end": 140106265190400,
+   "start": 140667993645056,
+   "end": 140667993677824,
    "missing": 1,
    "wp": 0,
    "minor": 0,
-   "resident_pages": 4
+   "resident_pages": 3
   },
   {
    "kind": "holder",
@@ -171,8 +283,8 @@
   {
    "kind": "range",
    "pid": 134,
-   "start": 140106265124864,
-   "end": 140106265190400,
+   "start": 140667993612288,
+   "end": 140667993677824,
    "missing": 1,
    "wp": 0,
    "minor": 0,
@@ -181,7 +293,7 @@
   {
    "kind": "sleeping",
    "pid": 134,
-   "tid": 145,
+   "tid": 146,
    "comm": "fault-thread",
    "wchan": "handle_userfault"
   },
@@ -197,8 +309,8 @@
   {
    "kind": "range",
    "pid": 135,
-   "start": 140106265104384,
-   "end": 140106265128960,
+   "start": 140667993591808,
+   "end": 140667993616384,
    "missing": 0,
    "wp": 0,
    "minor": 1,
@@ -207,8 +319,8 @@
   {
    "kind": "range",
    "pid": 135,
-   "start": 140106265133056,
-   "end": 140106265165824,
+   "start": 140667993620480,
+   "end": 140667993653248,
    "missing": 1,
    "wp": 1,
    "minor": 0,
@@ -217,8 +329,8 @@
   {
    "kind": "range",
    "pid": 135,
-   "start": 140106265174016,
-   "end": 140106265190400,
+   "start": 140667993661440,
+   "end": 140667993677824,
    "missing": 1,
    "wp": 0,
    "minor": 0,
@@ -227,7 +339,7 @@
   {
    "kind": "sleeping",
    "pid": 135,
-   "tid": 146,
+   "tid": 145,
    "comm": "fault-thread",
    "wchan": "handle_userfault"
   },
@@ -243,8 +355,8 @@
   {
    "kind": "range",
    "pid": 137,
-   "start": 140106265169920,
-   "end": 140106265190400,
+   "start": 140667993657344,
+   "end": 140667993677824,
    "missing": 1,
    "wp": 0,
    "minor": 0,
@@ -252,7 +364,7 @@
   },
   {
    "kind": "holder",
-   "pid": 138,
+   "pid": 139,
    "comm": "restore-pager",
    "fd": 4,
    "same_file_group": 4,
@@ -261,7 +373,7 @@
   },
   {
    "kind": "holder",
-   "pid": 139,
+   "pid": 140,
    "comm": "restored-guest",
    "fd": 3,
    "same_file_group": 4,
@@ -270,9 +382,9 @@
   },
   {
    "kind": "range",
-   "pid": 139,
-   "start": 140106265141248,
-   "end": 140106265190400,
+   "pid": 140,
+   "start": 140667993628672,
+   "end": 140667993677824,
    "missing": 1,
    "wp": 0,
    "minor": 0,
@@ -281,8 +393,8 @@
   {
    "kind": "range",
    "pid": 141,
-   "start": 140106265161728,
-   "end": 140106265190400,
+   "start": 140667993649152,
+   "end": 140667993677824,
    "missing": 1,
    "wp": 0,
    "minor": 0,

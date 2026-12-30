@@ -1,35 +1,25 @@
 {
  "set": "matrix",
- "image_sha256": "1cb4094cb297def26346bf388c68cac4e8a2025e995652074a551fae67fc22d2",
+ "image_sha256": "764ef558d9728aea684c4684c16eebd869fc0b456e8c29ef5229d4282f44af4a",
  "mem_mib": 128,
  "acquisition": "QEMU stop + pmemsave (raw, CPUs paused)",
  "records": [
   {
    "kind": "intent",
-   "scenario": "B",
-   "target_pid": 81,
-   "start": 140177828356096,
-   "end": 140177828388864,
-   "missing": 1,
-   "wp": 0,
-   "minor": 0
-  },
-  {
-   "kind": "intent",
    "scenario": "C",
    "target_pid": 83,
-   "start": 140177828323328,
-   "end": 140177828388864,
+   "start": 139890527006720,
+   "end": 139890527072256,
    "missing": 1,
    "wp": 0,
    "minor": 0
   },
   {
    "kind": "intent",
-   "scenario": "D",
-   "target_pid": 84,
-   "start": 140177828372480,
-   "end": 140177828388864,
+   "scenario": "B",
+   "target_pid": 81,
+   "start": 139890527039488,
+   "end": 139890527072256,
    "missing": 1,
    "wp": 0,
    "minor": 0
@@ -38,8 +28,8 @@
    "kind": "intent",
    "scenario": "E",
    "target_pid": 86,
-   "start": 140177828368384,
-   "end": 140177828388864,
+   "start": 139890527051776,
+   "end": 139890527072256,
    "missing": 1,
    "wp": 0,
    "minor": 0
@@ -47,27 +37,11 @@
   {
    "kind": "intent",
    "scenario": "F",
-   "target_pid": 88,
-   "start": 140177828339712,
-   "end": 140177828388864,
+   "target_pid": 89,
+   "start": 139890527023104,
+   "end": 139890527072256,
    "missing": 1,
    "wp": 0,
-   "minor": 0
-  },
-  {
-   "kind": "waiter",
-   "scenario": "B",
-   "pid": 81,
-   "via": "poll"
-  },
-  {
-   "kind": "intent",
-   "scenario": "D",
-   "target_pid": 84,
-   "start": 140177828331520,
-   "end": 140177828364288,
-   "missing": 1,
-   "wp": 1,
    "minor": 0
   },
   {
@@ -80,8 +54,50 @@
    "kind": "intent",
    "scenario": "D",
    "target_pid": 84,
-   "start": 140177828302848,
-   "end": 140177828327424,
+   "start": 139890527055872,
+   "end": 139890527072256,
+   "missing": 1,
+   "wp": 0,
+   "minor": 0
+  },
+  {
+   "kind": "intent",
+   "scenario": "D",
+   "target_pid": 84,
+   "start": 139890527014912,
+   "end": 139890527047680,
+   "missing": 1,
+   "wp": 1,
+   "minor": 0
+  },
+  {
+   "kind": "intent",
+   "scenario": "H",
+   "target_pid": 90,
+   "start": 139890527043584,
+   "end": 139890527072256,
+   "missing": 1,
+   "wp": 0,
+   "minor": 0
+  },
+  {
+   "kind": "waiter",
+   "scenario": "B",
+   "pid": 81,
+   "via": "poll"
+  },
+  {
+   "kind": "inflight",
+   "scenario": "H",
+   "receiver_pid": 90,
+   "receiver_fd": 3
+  },
+  {
+   "kind": "intent",
+   "scenario": "D",
+   "target_pid": 84,
+   "start": 139890526986240,
+   "end": 139890527010816,
    "missing": 0,
    "wp": 0,
    "minor": 1
@@ -90,13 +106,42 @@
    "kind": "unread",
    "scenario": "D",
    "target_pid": 84,
-   "address": 140177828380672
+   "address": 139890527064064
+  },
+  {
+   "kind": "zeroed",
+   "pid": 81,
+   "address": 139890527039488
+  },
+  {
+   "kind": "supplied",
+   "pid": 82,
+   "address": 139890527006720,
+   "source": 16859136
+  },
+  {
+   "kind": "supplied",
+   "pid": 81,
+   "address": 139890527043584,
+   "source": 16859136
+  },
+  {
+   "kind": "supplied",
+   "pid": 87,
+   "address": 139890527023104,
+   "source": 16859136
+  },
+  {
+   "kind": "supplied",
+   "pid": 82,
+   "address": 139890527010816,
+   "source": 16863232
   },
   {
    "kind": "withheld",
    "scenario": "C",
    "reader_pid": 82,
-   "address": 140177828331520
+   "address": 139890527014912
   },
   {
    "kind": "waiter",
@@ -105,20 +150,87 @@
    "via": "read"
   },
   {
-   "kind": "intent",
-   "scenario": "H",
-   "target_pid": 92,
-   "start": 140177828360192,
-   "end": 140177828388864,
-   "missing": 1,
-   "wp": 0,
-   "minor": 0
+   "kind": "supplied",
+   "pid": 81,
+   "address": 139890527047680,
+   "source": 16863232
   },
   {
-   "kind": "inflight",
-   "scenario": "H",
-   "receiver_pid": 92,
-   "receiver_fd": 3
+   "kind": "supplied",
+   "pid": 87,
+   "address": 139890527027200,
+   "source": 16863232
+  },
+  {
+   "kind": "supplied",
+   "pid": 81,
+   "address": 139890527051776,
+   "source": 16867328
+  },
+  {
+   "kind": "supplied",
+   "pid": 87,
+   "address": 139890527031296,
+   "source": 16867328
+  },
+  {
+   "kind": "supplied",
+   "pid": 87,
+   "address": 139890527035392,
+   "source": 16871424
+  },
+  {
+   "kind": "supplied",
+   "pid": 87,
+   "address": 139890527039488,
+   "source": 16875520
+  },
+  {
+   "kind": "supplied",
+   "pid": 87,
+   "address": 139890527043584,
+   "source": 16879616
+  },
+  {
+   "kind": "supplied",
+   "pid": 87,
+   "address": 139890527047680,
+   "source": 16883712
+  },
+  {
+   "kind": "supplied",
+   "pid": 87,
+   "address": 139890527051776,
+   "source": 16887808
+  },
+  {
+   "kind": "supplied",
+   "pid": 87,
+   "address": 139890527055872,
+   "source": 16891904
+  },
+  {
+   "kind": "supplied",
+   "pid": 87,
+   "address": 139890527059968,
+   "source": 16896000
+  },
+  {
+   "kind": "supplied",
+   "pid": 87,
+   "address": 139890527064064,
+   "source": 16900096
+  },
+  {
+   "kind": "altered",
+   "pid": 89,
+   "address": 139890527023104
+  },
+  {
+   "kind": "supplied",
+   "pid": 87,
+   "address": 139890527068160,
+   "source": 16904192
   },
   {
    "kind": "kernel",
@@ -136,12 +248,12 @@
   {
    "kind": "range",
    "pid": 81,
-   "start": 140177828356096,
-   "end": 140177828388864,
+   "start": 139890527039488,
+   "end": 139890527072256,
    "missing": 1,
    "wp": 0,
    "minor": 0,
-   "resident_pages": 4
+   "resident_pages": 3
   },
   {
    "kind": "holder",
@@ -171,8 +283,8 @@
   {
    "kind": "range",
    "pid": 83,
-   "start": 140177828323328,
-   "end": 140177828388864,
+   "start": 139890527006720,
+   "end": 139890527072256,
    "missing": 1,
    "wp": 0,
    "minor": 0,
@@ -181,7 +293,7 @@
   {
    "kind": "sleeping",
    "pid": 83,
-   "tid": 91,
+   "tid": 92,
    "comm": "fault-thread",
    "wchan": "handle_userfault"
   },
@@ -197,8 +309,8 @@
   {
    "kind": "range",
    "pid": 84,
-   "start": 140177828302848,
-   "end": 140177828327424,
+   "start": 139890526986240,
+   "end": 139890527010816,
    "missing": 0,
    "wp": 0,
    "minor": 1,
@@ -207,8 +319,8 @@
   {
    "kind": "range",
    "pid": 84,
-   "start": 140177828331520,
-   "end": 140177828364288,
+   "start": 139890527014912,
+   "end": 139890527047680,
    "missing": 1,
    "wp": 1,
    "minor": 0,
@@ -217,8 +329,8 @@
   {
    "kind": "range",
    "pid": 84,
-   "start": 140177828372480,
-   "end": 140177828388864,
+   "start": 139890527055872,
+   "end": 139890527072256,
    "missing": 1,
    "wp": 0,
    "minor": 0,
@@ -227,7 +339,7 @@
   {
    "kind": "sleeping",
    "pid": 84,
-   "tid": 94,
+   "tid": 95,
    "comm": "fault-thread",
    "wchan": "handle_userfault"
   },
@@ -243,8 +355,8 @@
   {
    "kind": "range",
    "pid": 86,
-   "start": 140177828368384,
-   "end": 140177828388864,
+   "start": 139890527051776,
+   "end": 139890527072256,
    "missing": 1,
    "wp": 0,
    "minor": 0,
@@ -261,7 +373,7 @@
   },
   {
    "kind": "holder",
-   "pid": 88,
+   "pid": 89,
    "comm": "restored-guest",
    "fd": 3,
    "same_file_group": 4,
@@ -270,17 +382,27 @@
   },
   {
    "kind": "range",
-   "pid": 88,
-   "start": 140177828339712,
-   "end": 140177828388864,
+   "pid": 89,
+   "start": 139890527023104,
+   "end": 139890527072256,
    "missing": 1,
    "wp": 0,
    "minor": 0,
    "resident_pages": 12
   },
   {
-   "kind": "holder",
+   "kind": "range",
    "pid": 90,
+   "start": 139890527043584,
+   "end": 139890527072256,
+   "missing": 1,
+   "wp": 0,
+   "minor": 0,
+   "resident_pages": 0
+  },
+  {
+   "kind": "holder",
+   "pid": 91,
    "comm": "holder-two",
    "fd": 3,
    "same_file_group": 3,
@@ -289,22 +411,12 @@
   },
   {
    "kind": "holder",
-   "pid": 90,
+   "pid": 91,
    "comm": "holder-two",
    "fd": 4,
    "same_file_group": 3,
    "pending": 0,
    "total": 0
-  },
-  {
-   "kind": "range",
-   "pid": 92,
-   "start": 140177828360192,
-   "end": 140177828388864,
-   "missing": 1,
-   "wp": 0,
-   "minor": 0,
-   "resident_pages": 0
   },
   {
    "kind": "ready"

@@ -15,7 +15,7 @@ An investigator who meets this in a memory image has a hard question, "who decid
 | `linux.malfind`, `linux.ptrace` | Nothing |
 | `linux.pscallstack` | One thread is inside `handle_userfault`, so it is stuck, but not on whom |
 
-For the process in control, `linux.lsof` shows a descriptor called `anon_inode:[317]`. It does not say that this is a userfaultfd, or whose memory it governs.
+For the process in control, `linux.lsof` shows a descriptor called `anon_inode:[317]`. It does not say that this is a userfaultfd, whose memory it governs, or what was put there.
 
 A search of the Volatility 2.28.2 source and of public GitHub code on 30 December 2026 found no plugin that reads userfaultfd state.
 
@@ -26,12 +26,15 @@ It matters for two reasons. userfaultfd is a known tool in kernel exploitation, 
 For the headline sample:
 
 ```
-context  cross-process   Page faults of victim-app (131) can be answered only from outside, by remote-pager (130); 1 thread frozen on a fault
-* target   131  victim-app     owns the registered memory
-* range    0x7efd2592d000 - 0x7efd2593d000   missing   3 of 16 pages present
-* holder   130  remote-pager   fd 4   waiting for faults in read()
-* waiter   130  remote-pager   asleep in read()
-* fault    131/132  fault-thread   0x7efd25930000   frozen; fault was read but not answered
+context  cross-process   Page faults of victim-app (135) can be answered only from outside, by remote-pager (134); 1 thread frozen on a fault
+* target   135  victim-app     owns the registered memory
+* range    0x7f5410ebb000 - 0x7f5410ecb000   missing   3 of 16 pages present
+** page    0x7f5410ebb000   holder   same bytes in remote-pager (134) at 0x1014000, and in no process outside its holders
+** page    0x7f5410ebc000   holder   same bytes in remote-pager (134) at 0x1015000, and in no process outside its holders
+** page    0x7f5410ebd000   holder   same bytes in remote-pager (134) at 0x1016000, and in no process outside its holders
+* holder   134  remote-pager   fd 4   waiting for faults in read()
+* waiter   134  remote-pager   asleep in read()
+* fault    135/136  fault-thread   0x7f5410ebe000   frozen; fault was read but not answered
 * check    complete   file 1/1, context 2/2 references explained
 ```
 
@@ -43,6 +46,12 @@ It works by following four independent routes to the same kernel object, the `us
 4. **Descriptors in transit.** Unread Unix-socket messages (`sk_buff` → `scm_fp_list`). Here no process has the descriptor open, yet whoever reads the message takes control.
 
 Route 3 is what separates "has the descriptor" from "is waiting to use it". Without it every holder would only be a potential handler.
+
+## What was supplied, and from where
+
+Knowing who controls a process's memory leads to the next question: what did they put there? With `--pages`, FaultLine takes every page that has arrived in a registered range and searches all processes for the same 4,096 bytes. A handler supplies a page by having the kernel copy it out of its own memory, so the original often survives there. In the headline sample all three supplied pages are still in `remote-pager`, and in no other process.
+
+The search covers every process on purpose. If the same bytes are also in a process that holds no descriptor, the page is called ambiguous and points at nobody. Empty pages are never traced. Equal bytes show where the content is, not who copied it, and the output says no more than that. `--dump` saves the pages for YARA, a disassembler or a hash lookup.
 
 ## Two ideas worth reusing
 
@@ -67,13 +76,13 @@ Anything unreadable or contradictory becomes an `unknown` row. This includes tas
 | H | The only reference is inside an unread message | Correct |
 | G | Damaged images | See below |
 
-**Accuracy.** `tests/compare.py` checks nine classes of fact, including exact ranges, modes, resident pages, descriptor numbers and fault addresses.
+**Accuracy.** `tests/compare.py` checks eleven classes of fact, including exact ranges, modes, resident pages, descriptor numbers, fault addresses, and the source address of every supplied page. Each page is filled with different content. One is changed by its owner after it arrives and must not be traced, and one is supplied empty.
 
 | Image | Kernel | Facts | Missed | False |
 |---|---|---|---|---|
-| headline | 6.12.117 | 8 | 0 | 0 |
-| matrix | 6.12.117 | 42 | 0 | 0 |
-| matrix-6.1 | 6.1.176 | 42 | 0 | 0 |
+| headline | 6.12.117 | 11 | 0 | 0 |
+| matrix | 6.12.117 | 60 | 0 | 0 |
+| matrix-6.1 | 6.1.176 | 60 | 0 | 0 |
 | negative | 6.12.117 | 0 | 0 | 0 |
 
 The two kernels lay out `struct file` and `userfaultfd_ctx` differently and use a different bit for minor mode. The plugin takes offsets from symbols. Its constants are the stable user-space ABI, a few `vm_flags` and task bits, and the x86-64 stack size, each noted in the source.
@@ -84,12 +93,14 @@ The two kernels lay out `struct file` and `userfaultfd_ctx` differently and use 
 |---|---|---|---|---|---|---|
 | Zeroed | 184 | 174 | 10 | 0 | 0 | 0 |
 | Random | 184 | 182 | 2 | 0 | 0 | 0 |
-| Redirected | 184 | 181 | 3 | 0 | 0 | 0 |
+| Redirected | 184 | 182 | 2 | 0 | 0 | 0 |
 | Missing page | 184 | 184 | 0 | 0 | 0 | 0 |
 
-This test shaped the plugin. An early version hid 31 losses and invented 34 relationships in 340 runs, and the checks described above came from those failures. The final figures are therefore from tests used during development, not from a blind trial.
+`tests/page_tracing.py` attacks the page search. For each of the 35 traced pages it changes one byte of the source, removes the source page, and plants the same bytes in an unrelated process. In all 105 cases the trace was withdrawn or marked ambiguous, as it should be.
 
-**Speed.** 6 to 12 seconds for a 128 MiB image on an Apple M1, most of it Volatility loading symbols.
+The fault-injection test shaped the plugin. An early version hid 31 losses and invented 34 relationships in 340 runs, and the checks described above came from those failures. The final figures are therefore from tests used during development, not from a blind trial.
+
+**Speed.** 6 to 10 seconds for a 128 MiB image on an Apple M1, including the page search. The first run with a new symbol table takes longer, up to about a minute on a busy machine, because Volatility prepares its cache.
 
 ## Limits
 
@@ -97,11 +108,12 @@ This test shaped the plugin. An early version hid 31 losses and invented 34 rela
 - The samples are small, quiet VMs captured while paused. A live acquisition of a busy host will have more inconsistencies. The plugin should report them, but only simulated damage has been measured, one field at a time.
 - Descriptors registered with io_uring, or inside a socket that is itself in transit, are not followed. They would show as an incomplete reference count.
 - Resident pages are not counted for ranges above 256 MiB.
-- An image cannot show who created a descriptor, how it was passed, or who answered earlier faults.
+- A page can be traced only while its source is still in memory and neither copy has changed. Common content, such as a page from a shared library, will usually be ambiguous.
+- An image cannot show who created a descriptor, how it was passed, or who performed a copy.
 
 ## Reproduce it
 
-`./demo.sh --all` repeats every accuracy figure. For the damage figures, run `.venv/bin/python tests/fault_injection.py samples/matrix.raw` and the same for `headline` and `matrix-6.1`.
+`./demo.sh --all` repeats every accuracy figure. For the damage figures, run `.venv/bin/python tests/fault_injection.py samples/matrix.raw` and `tests/page_tracing.py` in the same way, and repeat for `headline` and `matrix-6.1`.
 
 To rebuild the samples you need QEMU and `pip install ziglang`. Take the two kernels from Debian and run `tools/capture_all.sh VMLINUZ_6_12 VMLINUZ_6_1`. Addresses and PIDs will differ, because address randomisation is left on.
 
@@ -116,7 +128,7 @@ Symbol tables were made with `dwarf2json linux --elf vmlinux`, dwarf2json commit
 
 ## Why it should win
 
-It answers a question that Volatility cannot answer today, and it says how far its own answer can be trusted. Each relationship comes with the addresses that prove it, the kernel's own counters show whether anything is missing, and the samples, ground truth and damage tests are included so that anyone can check.
+It answers a question that Volatility cannot answer today, it recovers what was supplied as well as who could supply it, and it says how far its own answer can be trusted. Each relationship comes with the addresses that prove it, the kernel's own counters show whether anything is missing, and the samples, ground truth and damage tests are included so that anyone can check.
 
 ## References
 

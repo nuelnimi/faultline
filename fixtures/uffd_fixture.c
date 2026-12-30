@@ -116,12 +116,36 @@ static uint64_t next_fault(int fd)
 	return m.arg.pagefault.address & ~(PG - 1);
 }
 
+/* The handler's own store of page contents, as a pager or restorer keeps one.
+ * Every page is different: a line of text, then a sequence seeded by the
+ * handler's PID and the address. */
+static char store[16][4096] __attribute__((aligned(4096)));
+
 static void serve(int fd, uint64_t addr)
 {
-	static char page[4096] __attribute__((aligned(4096)));
-	memset(page, 0x5a, sizeof page);
+	static int next;
+	char me[16];
+	if (next == 16) die("store full");
+	char *page = store[next++];
+	uint64_t x = (addr ^ (uint64_t)getpid() << 48) | 1;
+	for (size_t i = 0; i < PG / 8; i++) {
+		x ^= x << 13; x ^= x >> 7; x ^= x << 17;
+		((uint64_t *)page)[i] = x;
+	}
+	prctl(PR_GET_NAME, me);
+	snprintf(page, 128, "This page of 0x%lx was written by %s, PID %d.",
+		 (unsigned long)addr, me, getpid());
 	struct uffdio_copy c = { .dst = addr, .src = (uintptr_t)page, .len = PG };
 	if (ioctl(fd, UFFDIO_COPY, &c)) die("UFFDIO_COPY");
+	say("{\"kind\":\"supplied\",\"pid\":%d,\"address\":%lu,\"source\":%lu}",
+	    getpid(), (unsigned long)addr, (unsigned long)(uintptr_t)page);
+}
+
+static void serve_zero(int fd, uint64_t addr)
+{
+	struct uffdio_zeropage z = { .range = { addr, PG } };
+	if (ioctl(fd, UFFDIO_ZEROPAGE, &z)) die("UFFDIO_ZEROPAGE");
+	say("{\"kind\":\"zeroed\",\"pid\":%d,\"address\":%lu}", getpid(), (unsigned long)addr);
 }
 
 static void send_fd(int sock, int fd)
@@ -150,13 +174,16 @@ static int recv_fd(int sock)
 	return fd;
 }
 
-struct touch { char *p; int from, to; };
+struct touch { char *p; int from, to, alter; };
 
-/* Serves everything queued on a non-blocking descriptor. */
-static void drain(int fd)
+/* Serves everything queued on a non-blocking descriptor. The first `zeros`
+ * pages are supplied as zero pages, which carry no trace of who sent them. */
+static void drain(int fd, int zeros)
 {
+	static int done;
 	struct uffd_msg m;
-	while (read(fd, &m, sizeof m) == sizeof m) serve(fd, m.arg.pagefault.address & ~(PG - 1));
+	while (read(fd, &m, sizeof m) == sizeof m)
+		(done++ < zeros ? serve_zero : serve)(fd, m.arg.pagefault.address & ~(PG - 1));
 	if (errno != EAGAIN) die("drain");
 }
 
@@ -166,15 +193,20 @@ static void *toucher(void *arg)
 	struct touch *t = arg;
 	name("fault-thread");
 	for (int i = t->from; i <= t->to; i++) (void)*(volatile char *)(t->p + i * PG);
+	if (t->alter) {		/* the target changes a page after receiving it */
+		t->p[t->from * PG + 2000] ^= 1;
+		say("{\"kind\":\"altered\",\"pid\":%d,\"address\":%lu}", getpid(),
+		    (unsigned long)t->p + t->from * PG);
+	}
 	forever();
 	return 0;
 }
 
-static void touch(char *p, int from, int to)
+static void touch(char *p, int from, int to, int alter)
 {
 	pthread_t th;
 	struct touch *t = malloc(sizeof *t);
-	*t = (struct touch){ p, from, to };
+	*t = (struct touch){ p, from, to, alter };
 	if (pthread_create(&th, 0, toucher, t)) die("pthread_create");
 }
 
@@ -214,7 +246,7 @@ static void separate(const char *sc, const char *tn, const char *hn, int close_o
 		send_fd(s[1], fd);
 		close(s[1]);
 		if (close_own) close(fd);
-		touch(p, 0, 15);
+		touch(p, 0, 15, 0);
 		forever();
 	}
 	close(s[0]);
@@ -230,7 +262,7 @@ static void *poll_loop(void *arg)
 	for (;;) {
 		struct pollfd p = { fd, POLLIN, 0 };
 		if (poll(&p, 1, -1) < 0) die("poll");
-		drain(fd);
+		drain(fd, 1);
 	}
 }
 
@@ -243,7 +275,7 @@ static void same_process(void)
 	reg("B", fd, p, 8 * PG, UFFDIO_REGISTER_MODE_MISSING);
 	pthread_t th;
 	if (pthread_create(&th, 0, poll_loop, (void *)(intptr_t)fd)) die("pthread_create");
-	touch(p, 0, 3);
+	touch(p, 0, 3, 0);
 	forever();
 }
 
@@ -264,7 +296,7 @@ static void many_ranges(void)
 	reg("D", fd, c, 6 * PG, UFFDIO_REGISTER_MODE_MINOR);
 	say("{\"kind\":\"unread\",\"scenario\":\"D\",\"target_pid\":%d,\"address\":%lu}",
 	    getpid(), (unsigned long)a + 2 * PG);
-	touch(a, 2, 2);
+	touch(a, 2, 2, 0);
 	forever();
 }
 
@@ -310,7 +342,7 @@ static void benign(void)
 		struct epoll_event e = { .events = EPOLLIN };
 		if (ep < 0 || epoll_ctl(ep, EPOLL_CTL_ADD, fd, &e)) die("epoll");
 		say("{\"kind\":\"waiter\",\"scenario\":\"F\",\"pid\":%d,\"via\":\"epoll\"}", getpid());
-		for (;;) if (epoll_wait(ep, &e, 1, -1) == 1) drain(fd);
+		for (;;) if (epoll_wait(ep, &e, 1, -1) == 1) drain(fd, 0);
 	}
 	if (!spawn()) {
 		name("restored-guest");
@@ -320,7 +352,7 @@ static void benign(void)
 		reg("F", fd, p, 12 * PG, UFFDIO_REGISTER_MODE_MISSING);
 		send_fd(s[1], fd);
 		close(s[1]);
-		touch(p, 0, 11);
+		touch(p, 0, 11, 1);
 		forever();
 	}
 	close(s[0]);

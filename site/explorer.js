@@ -1,7 +1,6 @@
 {
   const data = window.FAULTLINE;
   const $ = (id) => document.getElementById(id);
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Text always goes in as text: a result file may contain any process name.
   const el = (tag, props = {}, ...kids) => {
@@ -14,140 +13,30 @@
     return node;
   };
 
-  /* ---- opening ---------------------------------------------------------- */
-  let seen = false;
-  try { seen = sessionStorage.getItem("faultline-opened"); sessionStorage.setItem("faultline-opened", "1"); } catch {}
-  const opens = !calm && !seen && !location.hash && scrollY < 40;
-  if (opens) {
-    const words = () => el("span", {}, el("i", { style: "font-style:normal" }, "FAULT"), el("i", { style: "font-style:normal" }, "LINE"));
-    const cover = el("div", { class: "opening", "aria-hidden": "true" }, el("div", { class: "a" }, words()), el("div", { class: "b" }, words()));
-    cover.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path pathLength="1" d="M55 0L48 38L52 58L45 100"/></svg>');
-    document.body.append(cover);
-    const open = () => { cover.classList.add("open"); setTimeout(() => cover.remove(), 1050); };
-    const timer = setTimeout(open, 900);
-    for (const type of ["pointerdown", "wheel", "keydown"]) addEventListener(type, () => { clearTimeout(timer); open(); }, { once: true, passive: true });
-  }
-
-  /* ---- hero: every 4 KiB page of the captured image, in order ------------ */
-  const canvas = $("ram"), pen = canvas.getContext("2d"), callout = $("callout");
-  const pages = data.ram, evidence = data.evidence_pages;
-  callout.textContent = `All the proof sits in ${evidence.length} of this machine’s ${pages.length.toLocaleString("en")} memory pages.`;
-  callout.hidden = false;
-  const anchor = evidence[evidence.length - 1];
-  let grid;
-  const layout = () => {
-    const w = canvas.clientWidth, h = canvas.clientHeight, scale = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = w * scale; canvas.height = h * scale;
-    pen.setTransform(scale, 0, 0, scale, 0, 0);
-    // Of the row lengths that fill the screen, take one that puts the evidence
-    // where it can be labelled.
-    const ideal = Math.sqrt((pages.length * w) / h), goal = w > 760 ? 0.72 : 0.3;
-    let cols = Math.ceil(ideal), best = 9;
-    for (let c = Math.ceil(ideal); c < ideal * 1.12; c++) {
-      const off = Math.abs((anchor % c) / c - goal);
-      if (off < best) { best = off; cols = c; }
-    }
-    grid = { w, h, cols, size: w / cols, tall: h / Math.ceil(pages.length / cols) };
-    const x = (anchor % cols) * grid.size + grid.size / 2, y = Math.floor(anchor / cols) * grid.tall;
-    const left = Math.min(Math.max(16, x - 14), w - 256);
-    callout.style.left = `${left}px`;
-    callout.style.setProperty("--x", `${x - left}px`);
-    callout.style.top = `${y + 52}px`;
-  };
-  const paint = (upTo, glow) => {
-    const { w, h, cols, size, tall } = grid;
-    pen.clearRect(0, 0, w, h);
-    for (let level = 0; level < 16; level++) {
-      pen.fillStyle = level ? `rgb(245 244 241 / ${0.1 + level * 0.036})` : "rgb(245 244 241 / .05)";
-      const dot = level ? size * (0.42 + level * 0.025) : size * 0.3, digit = level.toString(16);
-      for (let i = pages.indexOf(digit); i >= 0 && i < upTo; i = pages.indexOf(digit, i + 1))
-        pen.fillRect((i % cols) * size, Math.floor(i / cols) * tall, dot, dot);
-    }
-    if (upTo < pages.length) {
-      pen.fillStyle = "rgb(255 90 54 / .8)";
-      pen.fillRect(0, Math.floor(upTo / cols) * tall, w, 1.5);
-    }
-    if (!glow) return;
-    pen.fillStyle = "#ff5a36"; pen.shadowColor = "#ff5a36"; pen.shadowBlur = 22 * glow;
-    const r = Math.max(size, 5) * (0.6 + glow * 0.7);
-    for (const i of evidence) pen.fillRect((i % cols) * size + size / 2 - r / 2, Math.floor(i / cols) * tall + size / 2 - r / 2, r, r);
-    pen.shadowBlur = 0;
-  };
-  layout();
-  let settled = calm || seen;
-  const finish = () => { settled = true; paint(pages.length, 1); callout.classList.add("on"); };
-  if (settled) finish();
-  else {
-    const start = performance.now() + (opens ? 950 : 0);
-    const frame = (now) => {
-      if (settled) return;
-      const t = Math.max(0, (now - start) / 1700), read = Math.min(1, t);
-      const glow = Math.min(1, Math.max(0, (t - 1) * 2.5));
-      paint(Math.floor((1 - (1 - read) ** 2) * pages.length), glow);
-      glow >= 1 ? finish() : requestAnimationFrame(frame);
-    };
-    requestAnimationFrame(frame);
-  }
-  const heroSize = new ResizeObserver(() => { layout(); if (settled) paint(pages.length, 1); });
-  heroSize.observe(canvas);
-
-  /* ---- scroll: story steps, lit text, dock ------------------------------ */
-  $("pages").append(...Array.from({ length: 16 }, () => el("i")));
-  const story = $("story"), stage = story.firstElementChild;
-  const captions = [...stage.querySelectorAll(".caption")], ticks = [...stage.querySelectorAll(".ticks i")];
-  const lit = $("lit");
-  lit.replaceChildren(...lit.textContent.split(" ").flatMap((word) => [el("span", {}, word), " "]));
-  const words = [...lit.querySelectorAll("span")];
-  const links = [...document.querySelectorAll(".dock a")], pill = document.querySelector(".pill");
-  const sections = links.map((a) => document.querySelector(a.getAttribute("href")));
-  let step = -1, here = -2, queued = false;
-  const onScroll = () => {
-    queued = false;
-    const box = story.getBoundingClientRect(), room = box.height - innerHeight;
-    const next = Math.min(3, Math.max(0, Math.floor((-box.top / room) * 4)));
-    if (next !== step) {
-      step = next; stage.dataset.step = step;
-      captions.forEach((c, i) => { c.classList.toggle("now", i === step); c.classList.toggle("past", i < step); c.setAttribute("aria-hidden", i !== step); });
-      ticks.forEach((t, i) => t.classList.toggle("now", i === step));
-    }
-    const top = lit.getBoundingClientRect().top, amount = (innerHeight * 0.85 - top) / (innerHeight * 0.55);
-    words.forEach((w, i) => w.classList.toggle("on", calm || i / words.length < amount));
-    let now = -1;
-    sections.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * 0.5) now = i; });
-    if (now !== here) {
-      here = now;
-      links.forEach((a, i) => { a.classList.toggle("now", i === now); i === now ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"); });
-      placePill();
-    }
-  };
-  const placePill = () => {
-    const a = links[here];
-    pill.style.width = a ? `${a.offsetWidth}px` : "0";
-    if (a) pill.style.transform = `translateX(${a.offsetLeft}px)`;
-  };
-  addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } }, { passive: true });
-  addEventListener("resize", () => { onScroll(); placePill(); });
-  document.fonts?.ready.then(placePill);
-  onScroll();
-
-  const revealed = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("on"); revealed.unobserve(e.target); } }), { threshold: 0.4 });
-  for (const h of document.querySelectorAll(".reveal")) {
-    h.replaceChildren(...h.textContent.split(" ").map((w, i, all) => el("span", { style: `--i:${i}` }, w + (i < all.length - 1 ? " " : ""))));
-    revealed.observe(h);
-  }
-
   /* ---- explorer --------------------------------------------------------- */
   const CASES = [["headline", "Hidden handler"], ["matrix", "Six situations"], ["matrix-6.1", "Same six, older kernel"], ["negative", "Nothing to find"]];
   const SLEEP = { read: "read()", poll: "poll()", epoll: "epoll_wait()" };
   const MODE = { missing: "missing pages", wp: "write-protected pages", minor: "minor faults", unknown: "mode unknown" };
   const list = (v) => (Array.isArray(v) ? v : []);
   const who = (p) => (p ? `${p.comm} (${p.pid})` : "an unidentified thread");
+  // Process names contain hyphens; keep them on one line.
+  const whole = (text) => text.split(" ").flatMap((w, i) => [i ? " " : "", w.includes("-") ? el("span", { style: "white-space:nowrap" }, w) : w]);
   let result, chosen = 0, picked = null, animate = true;
 
   const show = (graph, key) => {
     result = graph; chosen = 0; picked = null; animate = true;
     for (const b of $("cases").children) b.setAttribute("aria-pressed", b.dataset.key === key);
     render();
+  };
+
+  // Supplied pages whose bytes survive only in the memory of a holder.
+  const tracedTo = (c) => {
+    const all = list(c.ranges).flatMap((r) => list(r.supplied)), by = new Map();
+    for (const p of all) if (p.origin === "holder") for (const copy of list(p.copies)) {
+      const owner = list(c.holders).find((h) => h.pid === copy.pid);
+      if (owner) by.set(owner.pid, { owner, total: all.length, pages: [...(by.get(owner.pid)?.pages || []), { ...p, copy }] });
+    }
+    return [...by.values()];
   };
 
   // Everything in the picture that can be asked for its proof.
@@ -162,6 +51,9 @@
       return { side: "right", kind: "holder", raw: { ...h, evidence: [...list(h.evidence), ...list(w?.evidence)] }, owner: h, title: h.waiting_via ? `Waiting for faults in ${SLEEP[h.waiting_via]}` : "Could answer faults", detail: `file descriptor ${h.fd}`,
         say: h.waiting_via ? `${who(h)} holds the descriptor and is asleep until the next fault arrives.` : `${who(h)} holds the descriptor, so it can answer faults. Nothing in the image shows it waiting for one.` };
     }),
+    ...tracedTo(c).map((t) => ({ side: "right", kind: "holder", owner: t.owner, title: `Still has ${t.pages.length} of the ${t.total} page${t.total > 1 ? "s" : ""} supplied`, detail: "identical bytes, no other process",
+      raw: { evidence: t.pages.map((p) => ({ field: `page ${p.address}`, at: p.address, value: p.copy.address })) },
+      say: `Each page is byte for byte the same as one in ${who(t.owner)}’s own memory, and no process outside the holders has it.` })),
     ...list(c.in_flight).map((f) => ({ side: "right", kind: "in-flight", raw: f, title: "Inside an unread message", detail: list(f.receivers).map((r) => `${who(r)}, socket ${r.fd}`).join("; "),
       say: "The descriptor was sent over a Unix socket and never received. No process has it open, but whoever reads the message will control these faults." })),
   ];
@@ -181,7 +73,7 @@
       return;
     }
     const a = c.accounting || {};
-    $("summary").textContent = `${c.summary}.`;
+    $("summary").replaceChildren(...whole(`${c.summary}.`));
     $("account").textContent = a.complete
       ? "Every reference the kernel counts is explained, so no holder is missing from this picture."
       : `The kernel counts ${a.file_refs_kernel ?? "an unknown number of"} references to the descriptor and ${a.file_refs_found} were found, so this picture is incomplete.`;
@@ -256,7 +148,7 @@
     } catch {
       note.textContent = `${file.name} isn’t a FaultLine result. Run the plugin with --graph and choose the faultline.json it writes.`;
     }
-    $("explore").scrollIntoView();
+    $("explore").scrollIntoView({ behavior: "smooth" });
   };
   $("file").addEventListener("change", (e) => { load(e.target.files[0]); e.target.value = ""; });
   const drop = $("drop");
@@ -270,4 +162,61 @@
     catch { getSelection().selectAllChildren(code); b.textContent = "Selected"; }
     setTimeout(() => { b.textContent = "Copy"; }, 1600);
   });
+
+  /* ---- supplied pages: the same bytes, read from two processes ------------ */
+  const head = data.cases.headline.contexts[0], traced = tracedTo(head)[0];
+  if (traced) {
+    const page = traced.pages[0], raw = data.bytes[page.address].match(/../g).map((h) => parseInt(h, 16));
+    const words = raw.slice(0, raw.indexOf(0)).map((b) => String.fromCharCode(b)).join("");
+    const rest = raw.slice(raw.indexOf(0), 136).map((b) => b.toString(16).padStart(2, "0")).join(" ");
+    for (const [id, p, at] of [["fed-a", head.targets[0], page.address], ["fed-b", traced.owner, page.copy.address]]) {
+      $(id).textContent = who(p); $(`${id}-at`).textContent = at;
+      $(`${id}-bytes`).replaceChildren(el("b", {}, words), "\n", el("span", {}, `${rest} …`));
+    }
+    $("same").textContent = "All 4,096 bytes match, and no other process has them";
+  }
+
+  /* ---- damage: recorded answers ------------------------------------------- */
+  const answer = (i) => {
+    const d = data.damage[i];
+    [...$("picks").children].forEach((b, n) => b.setAttribute("aria-pressed", n === i));
+    $("answer").replaceChildren(el("div", {}, el("h3", {}, ...whole(d.verdict)), d.summaries.length > 0 && el("p", {}, ...whole(`${d.summaries[0]}.`))),
+      el("ul", {}, ...d.unknowns.slice(0, 3).map((u) => el("li", {}, u)), d.unknowns.length > 3 && el("li", {}, `and ${d.unknowns.length - 3} more`)));
+    dispatchEvent(new CustomEvent("answered"));
+  };
+  $("picks").append(...data.damage.map((d, i) => el("button", { type: "button", onclick: () => answer(i) }, el("b", {}, d.title), el("span", {}, d.detail))));
+  answer(1);
+
+  $("figures").append(...[
+    ["131", "facts compared with what the running kernel reported. None missed, none false."],
+    ["841", "attacks on the evidence. It never crashed, never blamed the wrong process and never hid a loss."],
+    ["2", "kernels, Linux 6.1 and 6.12, that arrange these structures differently."],
+  ].map(([n, text]) => el("div", {}, el("dt", {}, n), el("dd", {}, text))));
+
+  /* ---- the recorded run ---------------------------------------------------- */
+  const term = $("term"), out = $("lines");
+  let playing = 0;
+  const stop = () => { playing++; if (!term.hidden) { term.classList.add("gone"); term.hidden = true; animate = true; render(); dispatchEvent(new CustomEvent("shown")); } };
+  const play = async () => {
+    show(data.cases.headline, "headline");
+    const run = ++playing, wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), c = head;
+    const holder = c.holders[0], fault = c.faults[0], range = c.ranges[0], a = c.accounting;
+    out.replaceChildren(); term.hidden = false;
+    const command = el("span", {}); out.append(el("u", {}, "$ "), command, "\n\n");
+    for (const ch of "vol -f headline.raw linux.faultline.FaultLine --pages") { if (run !== playing) return; command.append(ch); await wait(13); }
+    await wait(350);
+    for (const [role, text] of [
+      ["target", `${who(c.targets[0])} owns the registered memory`],
+      ["range", `${range.start}, ${range.resident_pages} of ${range.pages} pages present`],
+      ["page", `same bytes in ${who(holder)}, and in no process outside its holders`],
+      ["holder", `${who(holder)}, fd ${holder.fd}, waiting for faults in read()`],
+      ["fault", `${fault.thread.comm} frozen at ${fault.address}`],
+      ["check", `complete, ${a.file_refs_found + a.context_refs_found} of ${a.file_refs_kernel + a.context_refs_kernel} references explained`],
+    ]) { if (run !== playing) return; out.append(el("b", {}, role.padEnd(9)), text, "\n"); await wait(300); }
+    await wait(1100);
+    if (run === playing) stop();
+  };
+  term.addEventListener("click", stop);
+  $("replay").addEventListener("click", play);
+  window.playRun = play;
 }

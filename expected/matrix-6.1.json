@@ -1,13 +1,450 @@
 {
  "schema": "faultline/1",
- "plugin_version": "1.0.0",
+ "plugin_version": "1.1.0",
  "volatility_version": "2.28.2",
  "kernel_release": "6.1.0-50-cloud-amd64",
  "tasks_examined": 63,
  "contexts": [
   {
-   "address": "0xffff8dcec2a3a0c0",
-   "mm": "0xffff8dcec105ad00",
+   "address": "0xffff8bb6c2aa0000",
+   "mm": "0xffff8bb6c1058d80",
+   "features": [],
+   "api_ready": true,
+   "user_mode_only": false,
+   "released": false,
+   "refcount": 2,
+   "files": {
+    "0xffff8bb6c2aa1300": {
+     "f_count": 2
+    }
+   },
+   "targets": [
+    {
+     "pid": 83,
+     "tid": 83,
+     "comm": "shared-target",
+     "uid": 0,
+     "task": "0xffff8bb6c28fc800",
+     "in_task_list": true
+    }
+   ],
+   "ranges": [
+    {
+     "start": "0x7f3acd2b7000",
+     "end": "0x7f3acd2c7000",
+     "pages": 16,
+     "resident_pages": 2,
+     "modes": [
+      "missing"
+     ],
+     "supplied": [
+      {
+       "address": "0x7f3acd2b7000",
+       "sha256": "f485b11a33dc3f4712d6282f588f5ba210f82dfbeae87fc93ad5f3b00f87bca2",
+       "zero": false,
+       "copies": [
+        {
+         "pid": 82,
+         "comm": "shared-pager",
+         "address": "0x1014000",
+         "frame": "0x6e0e000"
+        }
+       ],
+       "origin": "holder"
+      },
+      {
+       "address": "0x7f3acd2b8000",
+       "sha256": "32fe736822685c2d3ee55852fc930c383d6440a8d6b98bdaf8f553aadb0f17e4",
+       "zero": false,
+       "copies": [
+        {
+         "pid": 82,
+         "comm": "shared-pager",
+         "address": "0x1015000",
+         "frame": "0x7018000"
+        }
+       ],
+       "origin": "holder"
+      }
+     ],
+     "vma": "0xffff8bb6c2aa2da8",
+     "evidence": [
+      {
+       "field": "task_struct.mm",
+       "at": "0xffff8bb6c28fd0e0",
+       "value": "0xffff8bb6c1058d80"
+      },
+      {
+       "field": "vm_area_struct.vm_mm",
+       "at": "0xffff8bb6c2aa2db8",
+       "value": "0xffff8bb6c1058d80"
+      },
+      {
+       "field": "vm_area_struct.vm_flags",
+       "at": "0xffff8bb6c2aa2dc8",
+       "value": "0x8100273"
+      },
+      {
+       "field": "vm_area_struct.vm_userfaultfd_ctx.ctx",
+       "at": "0xffff8bb6c2aa2e38",
+       "value": "0xffff8bb6c2aa0000"
+      },
+      {
+       "field": "userfaultfd_ctx.mm",
+       "at": "0xffff8bb6c2aa0078",
+       "value": "0xffff8bb6c1058d80"
+      }
+     ]
+    }
+   ],
+   "holders": [
+    {
+     "pid": 82,
+     "tid": 82,
+     "comm": "shared-pager",
+     "uid": 0,
+     "task": "0xffff8bb6c28f8000",
+     "in_task_list": true,
+     "fd": 4,
+     "file": "0xffff8bb6c2aa1300",
+     "table": "0xffff8bb6c11e2840",
+     "table_shared": false,
+     "evidence": [
+      {
+       "field": "task_struct.files",
+       "at": "0xffff8bb6c28f8be8",
+       "value": "0xffff8bb6c11e2840"
+      },
+      {
+       "field": "files_struct.fdt->fd[4]",
+       "at": "0xffff8bb6c11e2900",
+       "value": "0xffff8bb6c2aa1300"
+      },
+      {
+       "field": "file.f_op",
+       "at": "0xffff8bb6c2aa1328",
+       "value": "0xffffffff85c41ac0"
+      },
+      {
+       "field": "file.private_data",
+       "at": "0xffff8bb6c2aa13c8",
+       "value": "0xffff8bb6c2aa0000"
+      }
+     ],
+     "role": "waiting",
+     "waiting_via": "read"
+    },
+    {
+     "pid": 83,
+     "tid": 83,
+     "comm": "shared-target",
+     "uid": 0,
+     "task": "0xffff8bb6c28fc800",
+     "in_task_list": true,
+     "fd": 3,
+     "file": "0xffff8bb6c2aa1300",
+     "table": "0xffff8bb6c11e22c0",
+     "table_shared": true,
+     "evidence": [
+      {
+       "field": "task_struct.files",
+       "at": "0xffff8bb6c28fd3e8",
+       "value": "0xffff8bb6c11e22c0"
+      },
+      {
+       "field": "files_struct.fdt->fd[3]",
+       "at": "0xffff8bb6c11e2378",
+       "value": "0xffff8bb6c2aa1300"
+      },
+      {
+       "field": "file.f_op",
+       "at": "0xffff8bb6c2aa1328",
+       "value": "0xffffffff85c41ac0"
+      },
+      {
+       "field": "file.private_data",
+       "at": "0xffff8bb6c2aa13c8",
+       "value": "0xffff8bb6c2aa0000"
+      }
+     ],
+     "role": "potential",
+     "waiting_via": null
+    }
+   ],
+   "in_flight": [],
+   "faults": [
+    {
+     "address": "0x7f3acd2b9000",
+     "access": "read",
+     "reason": "missing",
+     "state": "read",
+     "thread": {
+      "pid": 83,
+      "tid": 92,
+      "comm": "fault-thread",
+      "uid": 0,
+      "task": "0xffff8bb6c2acc800",
+      "in_task_list": true
+     },
+     "evidence": [
+      {
+       "field": "userfaultfd_ctx.fault_wqh entry",
+       "at": "0xffffd27280613d90",
+       "value": "0xffff8bb6c2aa0000"
+      },
+      {
+       "field": "wait_queue_entry.private",
+       "at": "0xffffd27280613d70",
+       "value": "0xffff8bb6c2acc800"
+      },
+      {
+       "field": "userfaultfd_wait_queue.msg.arg.pagefault.address",
+       "at": "0xffffd27280613d58",
+       "value": "0x7f3acd2b9000"
+      }
+     ]
+    }
+   ],
+   "events": [],
+   "waiters": [
+    {
+     "via": "read",
+     "thread": {
+      "pid": 82,
+      "tid": 82,
+      "comm": "shared-pager",
+      "uid": 0,
+      "task": "0xffff8bb6c28f8000",
+      "in_task_list": true
+     },
+     "evidence": [
+      {
+       "field": "wait_queue_entry.func",
+       "at": "0xffffd272805c3de8",
+       "value": "0xffffffff84cd3cd0"
+      },
+      {
+       "field": "wait_queue_entry.private",
+       "at": "0xffffd272805c3de0",
+       "value": "0xffff8bb6c28f8000"
+      }
+     ]
+    }
+   ],
+   "withheld": null,
+   "accounting": {
+    "file_refs_kernel": 2,
+    "file_refs_found": 2,
+    "context_refs_kernel": 2,
+    "context_refs_found": 2,
+    "complete": true
+   },
+   "relation": "shared",
+   "summary": "Page faults of shared-target (83) can be answered by itself and by shared-pager (82); 1 thread frozen on a fault"
+  },
+  {
+   "address": "0xffff8bb6c2aa03c0",
+   "mm": "0xffff8bb6c105ba80",
+   "features": [],
+   "api_ready": true,
+   "user_mode_only": false,
+   "released": false,
+   "refcount": 1,
+   "files": {
+    "0xffff8bb6c27d3300": {
+     "f_count": 2
+    }
+   },
+   "targets": [
+    {
+     "pid": 81,
+     "tid": 81,
+     "comm": "self-handled",
+     "uid": 0,
+     "task": "0xffff8bb6c2ac1800",
+     "in_task_list": true
+    }
+   ],
+   "ranges": [
+    {
+     "start": "0x7f3acd2bf000",
+     "end": "0x7f3acd2c7000",
+     "pages": 8,
+     "resident_pages": 4,
+     "modes": [
+      "missing"
+     ],
+     "supplied": [
+      {
+       "address": "0x7f3acd2bf000",
+       "sha256": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+       "zero": true,
+       "copies": [],
+       "origin": "zero"
+      },
+      {
+       "address": "0x7f3acd2c0000",
+       "sha256": "5b0f0d74eadd1a68a0093a131efaaa658ca26e55685e04a80ad83455d3c98033",
+       "zero": false,
+       "copies": [
+        {
+         "pid": 81,
+         "comm": "self-handled",
+         "address": "0x1014000",
+         "frame": "0x7fda000"
+        }
+       ],
+       "origin": "holder"
+      },
+      {
+       "address": "0x7f3acd2c1000",
+       "sha256": "38ff59312e821df2955c6823a6b4bf19c8a704ef3c476860eef377d34138ea5c",
+       "zero": false,
+       "copies": [
+        {
+         "pid": 81,
+         "comm": "self-handled",
+         "address": "0x1015000",
+         "frame": "0x7fde000"
+        }
+       ],
+       "origin": "holder"
+      },
+      {
+       "address": "0x7f3acd2c2000",
+       "sha256": "fc477c0146c924b5876dce6d922c676c67e5f92e02b0817a66e209e9df973766",
+       "zero": false,
+       "copies": [
+        {
+         "pid": 81,
+         "comm": "self-handled",
+         "address": "0x1016000",
+         "frame": "0x701a000"
+        }
+       ],
+       "origin": "holder"
+      }
+     ],
+     "vma": "0xffff8bb6c2a20720",
+     "evidence": [
+      {
+       "field": "task_struct.mm",
+       "at": "0xffff8bb6c2ac20e0",
+       "value": "0xffff8bb6c105ba80"
+      },
+      {
+       "field": "vm_area_struct.vm_mm",
+       "at": "0xffff8bb6c2a20730",
+       "value": "0xffff8bb6c105ba80"
+      },
+      {
+       "field": "vm_area_struct.vm_flags",
+       "at": "0xffff8bb6c2a20740",
+       "value": "0x8100273"
+      },
+      {
+       "field": "vm_area_struct.vm_userfaultfd_ctx.ctx",
+       "at": "0xffff8bb6c2a207b0",
+       "value": "0xffff8bb6c2aa03c0"
+      },
+      {
+       "field": "userfaultfd_ctx.mm",
+       "at": "0xffff8bb6c2aa0438",
+       "value": "0xffff8bb6c105ba80"
+      }
+     ]
+    }
+   ],
+   "holders": [
+    {
+     "pid": 81,
+     "tid": 81,
+     "comm": "self-handled",
+     "uid": 0,
+     "task": "0xffff8bb6c2ac1800",
+     "in_task_list": true,
+     "fd": 3,
+     "file": "0xffff8bb6c27d3300",
+     "table": "0xffff8bb6c11e2b00",
+     "table_shared": true,
+     "evidence": [
+      {
+       "field": "task_struct.files",
+       "at": "0xffff8bb6c2ac23e8",
+       "value": "0xffff8bb6c11e2b00"
+      },
+      {
+       "field": "files_struct.fdt->fd[3]",
+       "at": "0xffff8bb6c11e2bb8",
+       "value": "0xffff8bb6c27d3300"
+      },
+      {
+       "field": "file.f_op",
+       "at": "0xffff8bb6c27d3328",
+       "value": "0xffffffff85c41ac0"
+      },
+      {
+       "field": "file.private_data",
+       "at": "0xffff8bb6c27d33c8",
+       "value": "0xffff8bb6c2aa03c0"
+      }
+     ],
+     "role": "waiting",
+     "waiting_via": "poll"
+    }
+   ],
+   "in_flight": [],
+   "faults": [],
+   "events": [],
+   "waiters": [
+    {
+     "via": "poll",
+     "thread": {
+      "pid": 81,
+      "tid": 88,
+      "comm": "self-poller",
+      "uid": 0,
+      "task": "0xffff8bb6c2ace000",
+      "in_task_list": true
+     },
+     "evidence": [
+      {
+       "field": "wait_queue_entry.func",
+       "at": "0xffffd272805fb910",
+       "value": "0xffffffff84f65530"
+      },
+      {
+       "field": "wait_queue_entry.private",
+       "at": "0xffffd272805fb908",
+       "value": "0xffffd272805fb8c0"
+      },
+      {
+       "field": "poll_table_entry.filp",
+       "at": "0xffffd272805fb8f0",
+       "value": "0xffff8bb6c27d3300"
+      },
+      {
+       "field": "poll_wqueues.polling_task",
+       "at": "0xffffd272805fb8d8",
+       "value": "0xffff8bb6c2ace000"
+      }
+     ]
+    }
+   ],
+   "withheld": null,
+   "accounting": {
+    "file_refs_kernel": 2,
+    "file_refs_found": 2,
+    "context_refs_kernel": 1,
+    "context_refs_found": 1,
+    "complete": true
+   },
+   "relation": "same-process",
+   "summary": "self-handled (81) can answer its own page faults"
+  },
+  {
+   "address": "0xffff8bb6c2aa06c0",
+   "mm": "0xffff8bb6c1058000",
    "features": [
     "PAGEFAULT_FLAG_WP",
     "MINOR_SHMEM"
@@ -17,7 +454,7 @@
    "released": false,
    "refcount": 2,
    "files": {
-    "0xffff8dcec2a82c00": {
+    "0xffff8bb6c2aa1c00": {
      "f_count": 1
     }
    },
@@ -27,120 +464,123 @@
      "tid": 84,
      "comm": "three-modes",
      "uid": 0,
-     "task": "0xffff8dcec28cb000",
+     "task": "0xffff8bb6c28f9800",
      "in_task_list": true
     }
    ],
    "ranges": [
     {
-     "start": "0x7f7db1a95000",
-     "end": "0x7f7db1a9b000",
+     "start": "0x7f3acd2b2000",
+     "end": "0x7f3acd2b8000",
      "pages": 6,
      "resident_pages": 0,
      "modes": [
       "minor"
      ],
-     "vma": "0xffff8dcec2abfe40",
+     "supplied": [],
+     "vma": "0xffff8bb6c2abf390",
      "evidence": [
       {
        "field": "task_struct.mm",
-       "at": "0xffff8dcec28cb8e0",
-       "value": "0xffff8dcec105ad00"
+       "at": "0xffff8bb6c28fa0e0",
+       "value": "0xffff8bb6c1058000"
       },
       {
        "field": "vm_area_struct.vm_mm",
-       "at": "0xffff8dcec2abfe50",
-       "value": "0xffff8dcec105ad00"
+       "at": "0xffff8bb6c2abf3a0",
+       "value": "0xffff8bb6c1058000"
       },
       {
        "field": "vm_area_struct.vm_flags",
-       "at": "0xffff8dcec2abfe60",
+       "at": "0xffff8bb6c2abf3b0",
        "value": "0x20080000fb"
       },
       {
        "field": "vm_area_struct.vm_userfaultfd_ctx.ctx",
-       "at": "0xffff8dcec2abfed0",
-       "value": "0xffff8dcec2a3a0c0"
+       "at": "0xffff8bb6c2abf420",
+       "value": "0xffff8bb6c2aa06c0"
       },
       {
        "field": "userfaultfd_ctx.mm",
-       "at": "0xffff8dcec2a3a138",
-       "value": "0xffff8dcec105ad00"
+       "at": "0xffff8bb6c2aa0738",
+       "value": "0xffff8bb6c1058000"
       }
      ]
     },
     {
-     "start": "0x7f7db1a9c000",
-     "end": "0x7f7db1aa4000",
+     "start": "0x7f3acd2b9000",
+     "end": "0x7f3acd2c1000",
      "pages": 8,
      "resident_pages": 0,
      "modes": [
       "missing",
       "wp"
      ],
-     "vma": "0xffff8dcec2a9eed8",
+     "supplied": [],
+     "vma": "0xffff8bb6c2aa2d10",
      "evidence": [
       {
        "field": "task_struct.mm",
-       "at": "0xffff8dcec28cb8e0",
-       "value": "0xffff8dcec105ad00"
+       "at": "0xffff8bb6c28fa0e0",
+       "value": "0xffff8bb6c1058000"
       },
       {
        "field": "vm_area_struct.vm_mm",
-       "at": "0xffff8dcec2a9eee8",
-       "value": "0xffff8dcec105ad00"
+       "at": "0xffff8bb6c2aa2d20",
+       "value": "0xffff8bb6c1058000"
       },
       {
        "field": "vm_area_struct.vm_flags",
-       "at": "0xffff8dcec2a9eef8",
+       "at": "0xffff8bb6c2aa2d30",
        "value": "0x8101273"
       },
       {
        "field": "vm_area_struct.vm_userfaultfd_ctx.ctx",
-       "at": "0xffff8dcec2a9ef68",
-       "value": "0xffff8dcec2a3a0c0"
+       "at": "0xffff8bb6c2aa2da0",
+       "value": "0xffff8bb6c2aa06c0"
       },
       {
        "field": "userfaultfd_ctx.mm",
-       "at": "0xffff8dcec2a3a138",
-       "value": "0xffff8dcec105ad00"
+       "at": "0xffff8bb6c2aa0738",
+       "value": "0xffff8bb6c1058000"
       }
      ]
     },
     {
-     "start": "0x7f7db1aa6000",
-     "end": "0x7f7db1aaa000",
+     "start": "0x7f3acd2c3000",
+     "end": "0x7f3acd2c7000",
      "pages": 4,
      "resident_pages": 0,
      "modes": [
       "missing"
      ],
-     "vma": "0xffff8dcec2a9e558",
+     "supplied": [],
+     "vma": "0xffff8bb6c2aa21c8",
      "evidence": [
       {
        "field": "task_struct.mm",
-       "at": "0xffff8dcec28cb8e0",
-       "value": "0xffff8dcec105ad00"
+       "at": "0xffff8bb6c28fa0e0",
+       "value": "0xffff8bb6c1058000"
       },
       {
        "field": "vm_area_struct.vm_mm",
-       "at": "0xffff8dcec2a9e568",
-       "value": "0xffff8dcec105ad00"
+       "at": "0xffff8bb6c2aa21d8",
+       "value": "0xffff8bb6c1058000"
       },
       {
        "field": "vm_area_struct.vm_flags",
-       "at": "0xffff8dcec2a9e578",
+       "at": "0xffff8bb6c2aa21e8",
        "value": "0x8100273"
       },
       {
        "field": "vm_area_struct.vm_userfaultfd_ctx.ctx",
-       "at": "0xffff8dcec2a9e5e8",
-       "value": "0xffff8dcec2a3a0c0"
+       "at": "0xffff8bb6c2aa2258",
+       "value": "0xffff8bb6c2aa06c0"
       },
       {
        "field": "userfaultfd_ctx.mm",
-       "at": "0xffff8dcec2a3a138",
-       "value": "0xffff8dcec105ad00"
+       "at": "0xffff8bb6c2aa0738",
+       "value": "0xffff8bb6c1058000"
       }
      ]
     }
@@ -151,32 +591,32 @@
      "tid": 84,
      "comm": "three-modes",
      "uid": 0,
-     "task": "0xffff8dcec28cb000",
+     "task": "0xffff8bb6c28f9800",
      "in_task_list": true,
      "fd": 4,
-     "file": "0xffff8dcec2a82c00",
-     "table": "0xffff8dcec11e2dc0",
+     "file": "0xffff8bb6c2aa1c00",
+     "table": "0xffff8bb6c11e3080",
      "table_shared": true,
      "evidence": [
       {
        "field": "task_struct.files",
-       "at": "0xffff8dcec28cbbe8",
-       "value": "0xffff8dcec11e2dc0"
+       "at": "0xffff8bb6c28fa3e8",
+       "value": "0xffff8bb6c11e3080"
       },
       {
        "field": "files_struct.fdt->fd[4]",
-       "at": "0xffff8dcec11e2e80",
-       "value": "0xffff8dcec2a82c00"
+       "at": "0xffff8bb6c11e3140",
+       "value": "0xffff8bb6c2aa1c00"
       },
       {
        "field": "file.f_op",
-       "at": "0xffff8dcec2a82c28",
-       "value": "0xffffffffa8c41ac0"
+       "at": "0xffff8bb6c2aa1c28",
+       "value": "0xffffffff85c41ac0"
       },
       {
        "field": "file.private_data",
-       "at": "0xffff8dcec2a82cc8",
-       "value": "0xffff8dcec2a3a0c0"
+       "at": "0xffff8bb6c2aa1cc8",
+       "value": "0xffff8bb6c2aa06c0"
       }
      ],
      "role": "potential",
@@ -186,39 +626,40 @@
    "in_flight": [],
    "faults": [
     {
-     "address": "0x7f7db1aa8000",
+     "address": "0x7f3acd2c5000",
      "access": "read",
      "reason": "missing",
      "state": "unread",
      "thread": {
       "pid": 84,
-      "tid": 94,
+      "tid": 95,
       "comm": "fault-thread",
       "uid": 0,
-      "task": "0xffff8dcec2b19800",
+      "task": "0xffff8bb6c2b18000",
       "in_task_list": true
      },
      "evidence": [
       {
        "field": "userfaultfd_ctx.fault_pending_wqh entry",
-       "at": "0xffffd3d940623d90",
-       "value": "0xffff8dcec2a3a0c0"
+       "at": "0xffffd2728062bd90",
+       "value": "0xffff8bb6c2aa06c0"
       },
       {
        "field": "wait_queue_entry.private",
-       "at": "0xffffd3d940623d70",
-       "value": "0xffff8dcec2b19800"
+       "at": "0xffffd2728062bd70",
+       "value": "0xffff8bb6c2b18000"
       },
       {
        "field": "userfaultfd_wait_queue.msg.arg.pagefault.address",
-       "at": "0xffffd3d940623d58",
-       "value": "0x7f7db1aa8000"
+       "at": "0xffffd2728062bd58",
+       "value": "0x7f3acd2c5000"
       }
      ]
     }
    ],
    "events": [],
    "waiters": [],
+   "withheld": null,
    "accounting": {
     "file_refs_kernel": 1,
     "file_refs_found": 1,
@@ -226,68 +667,68 @@
     "context_refs_found": 2,
     "complete": true
    },
-   "withheld": null,
    "relation": "same-process",
    "summary": "three-modes (84) can answer its own page faults; 1 thread frozen on a fault"
   },
   {
-   "address": "0xffff8dcec2a3a240",
-   "mm": "0xffff8dcec2ae3180",
+   "address": "0xffff8bb6c2aa0900",
+   "mm": "0xffff8bb6c2ae5b00",
    "features": [],
    "api_ready": true,
    "user_mode_only": false,
    "released": false,
    "refcount": 1,
    "files": {
-    "0xffff8dcec2a82000": {
+    "0xffff8bb6c2aa1600": {
      "f_count": 1
     }
    },
    "targets": [
     {
-     "pid": 92,
-     "tid": 92,
+     "pid": 90,
+     "tid": 90,
      "comm": "in-flight",
      "uid": 0,
-     "task": "0xffff8dcec2acc800",
+     "task": "0xffff8bb6c2ac8000",
      "in_task_list": true
     }
    ],
    "ranges": [
     {
-     "start": "0x7f7db1aa3000",
-     "end": "0x7f7db1aaa000",
+     "start": "0x7f3acd2c0000",
+     "end": "0x7f3acd2c7000",
      "pages": 7,
      "resident_pages": 0,
      "modes": [
       "missing"
      ],
-     "vma": "0xffff8dcec2afb2f8",
+     "supplied": [],
+     "vma": "0xffff8bb6c2afbe40",
      "evidence": [
       {
        "field": "task_struct.mm",
-       "at": "0xffff8dcec2acd0e0",
-       "value": "0xffff8dcec2ae3180"
+       "at": "0xffff8bb6c2ac88e0",
+       "value": "0xffff8bb6c2ae5b00"
       },
       {
        "field": "vm_area_struct.vm_mm",
-       "at": "0xffff8dcec2afb308",
-       "value": "0xffff8dcec2ae3180"
+       "at": "0xffff8bb6c2afbe50",
+       "value": "0xffff8bb6c2ae5b00"
       },
       {
        "field": "vm_area_struct.vm_flags",
-       "at": "0xffff8dcec2afb318",
+       "at": "0xffff8bb6c2afbe60",
        "value": "0x8100273"
       },
       {
        "field": "vm_area_struct.vm_userfaultfd_ctx.ctx",
-       "at": "0xffff8dcec2afb388",
-       "value": "0xffff8dcec2a3a240"
+       "at": "0xffff8bb6c2afbed0",
+       "value": "0xffff8bb6c2aa0900"
       },
       {
        "field": "userfaultfd_ctx.mm",
-       "at": "0xffff8dcec2a3a2b8",
-       "value": "0xffff8dcec2ae3180"
+       "at": "0xffff8bb6c2aa0978",
+       "value": "0xffff8bb6c2ae5b00"
       }
      ]
     }
@@ -295,37 +736,37 @@
    "holders": [],
    "in_flight": [
     {
-     "file": "0xffff8dcec2a82000",
-     "message": "0xffff8dcec18db900",
+     "file": "0xffff8bb6c2aa1600",
+     "message": "0xffff8bb6c18db100",
      "receivers": [
       {
-       "pid": 92,
+       "pid": 90,
        "comm": "in-flight",
        "uid": 0,
        "fd": 3,
-       "task": "0xffff8dcec2acc800"
+       "task": "0xffff8bb6c2ac8000"
       }
      ],
      "evidence": [
       {
        "field": "unix_skb_parms.fp",
-       "at": "0xffff8dcec18db938",
-       "value": "0xffff8dcec2855080"
+       "at": "0xffff8bb6c18db138",
+       "value": "0xffff8bb6c2855740"
       },
       {
        "field": "scm_fp_list.fp[0]",
-       "at": "0xffff8dcec28550a8",
-       "value": "0xffff8dcec2a82000"
+       "at": "0xffff8bb6c2855768",
+       "value": "0xffff8bb6c2aa1600"
       },
       {
        "field": "file.f_op",
-       "at": "0xffff8dcec2a82028",
-       "value": "0xffffffffa8c41ac0"
+       "at": "0xffff8bb6c2aa1628",
+       "value": "0xffffffff85c41ac0"
       },
       {
        "field": "file.private_data",
-       "at": "0xffff8dcec2a820c8",
-       "value": "0xffff8dcec2a3a240"
+       "at": "0xffff8bb6c2aa16c8",
+       "value": "0xffff8bb6c2aa0900"
       }
      ]
     }
@@ -333,6 +774,7 @@
    "faults": [],
    "events": [],
    "waiters": [],
+   "withheld": null,
    "accounting": {
     "file_refs_kernel": 1,
     "file_refs_found": 1,
@@ -340,68 +782,230 @@
     "context_refs_found": 1,
     "complete": true
    },
-   "withheld": null,
    "relation": "in-flight",
-   "summary": "Page faults of in-flight (92) are controlled by a descriptor inside an unread message, receivable by in-flight (92)"
+   "summary": "Page faults of in-flight (90) are controlled by a descriptor inside an unread message, receivable by in-flight (90)"
   },
   {
-   "address": "0xffff8dcec2a3a600",
-   "mm": "0xffff8dcec105a880",
+   "address": "0xffff8bb6c2aa0a80",
+   "mm": "0xffff8bb6c1059b00",
    "features": [],
    "api_ready": true,
    "user_mode_only": false,
    "released": false,
    "refcount": 1,
    "files": {
-    "0xffff8dcec2a82a00": {
+    "0xffff8bb6c2aa1e00": {
      "f_count": 2
     }
    },
    "targets": [
     {
-     "pid": 88,
-     "tid": 88,
+     "pid": 89,
+     "tid": 89,
      "comm": "restored-guest",
      "uid": 0,
-     "task": "0xffff8dcec2acb000",
+     "task": "0xffff8bb6c2acb000",
      "in_task_list": true
     }
    ],
    "ranges": [
     {
-     "start": "0x7f7db1a9e000",
-     "end": "0x7f7db1aaa000",
+     "start": "0x7f3acd2bb000",
+     "end": "0x7f3acd2c7000",
      "pages": 12,
      "resident_pages": 12,
      "modes": [
       "missing"
      ],
-     "vma": "0xffff8dcec2abf428",
+     "supplied": [
+      {
+       "address": "0x7f3acd2bb000",
+       "sha256": "9efc83a73519569ba1b0826f94adfc25b461e088f28fd32ca2ed4067db65ca3b",
+       "zero": false,
+       "copies": [],
+       "origin": "no-copy"
+      },
+      {
+       "address": "0x7f3acd2bc000",
+       "sha256": "7456a553bc2b1c2b2188e8313ae79f74d2f1d2507836f9c11b5ff9bd4bf7b9a0",
+       "zero": false,
+       "copies": [
+        {
+         "pid": 87,
+         "comm": "restore-pager",
+         "address": "0x1015000",
+         "frame": "0x7fdc000"
+        }
+       ],
+       "origin": "holder"
+      },
+      {
+       "address": "0x7f3acd2bd000",
+       "sha256": "8fe6182430a2d89ee6a79b55bbbfba72f9d429485814c1244ccb0b43b6046134",
+       "zero": false,
+       "copies": [
+        {
+         "pid": 87,
+         "comm": "restore-pager",
+         "address": "0x1016000",
+         "frame": "0x701c000"
+        }
+       ],
+       "origin": "holder"
+      },
+      {
+       "address": "0x7f3acd2be000",
+       "sha256": "c6f552960f1735f27a54ce776cf835d36b4326b596384629a78902046ed0dc87",
+       "zero": false,
+       "copies": [
+        {
+         "pid": 87,
+         "comm": "restore-pager",
+         "address": "0x1017000",
+         "frame": "0x701e000"
+        }
+       ],
+       "origin": "holder"
+      },
+      {
+       "address": "0x7f3acd2bf000",
+       "sha256": "1bbaf7d6a8ee82b3f1e81969aa6e6441d963b3548ae7cbb26b19cac425189cf9",
+       "zero": false,
+       "copies": [
+        {
+         "pid": 87,
+         "comm": "restore-pager",
+         "address": "0x1018000",
+         "frame": "0x7f60000"
+        }
+       ],
+       "origin": "holder"
+      },
+      {
+       "address": "0x7f3acd2c0000",
+       "sha256": "d9f0092c0bf0768d81c411db76dd867ea371c72802c554baad349c7b73ad1af4",
+       "zero": false,
+       "copies": [
+        {
+         "pid": 87,
+         "comm": "restore-pager",
+         "address": "0x1019000",
+         "frame": "0x7f62000"
+        }
+       ],
+       "origin": "holder"
+      },
+      {
+       "address": "0x7f3acd2c1000",
+       "sha256": "5c1d3bf316561a74fc08d997312bc7854f2a82135e10a6f3f140cac88af53de8",
+       "zero": false,
+       "copies": [
+        {
+         "pid": 87,
+         "comm": "restore-pager",
+         "address": "0x101a000",
+         "frame": "0x7f64000"
+        }
+       ],
+       "origin": "holder"
+      },
+      {
+       "address": "0x7f3acd2c2000",
+       "sha256": "7b2941820e5c7495daf4289864f5703d838472799f1929473d36741fe441f4d4",
+       "zero": false,
+       "copies": [
+        {
+         "pid": 87,
+         "comm": "restore-pager",
+         "address": "0x101b000",
+         "frame": "0x7f66000"
+        }
+       ],
+       "origin": "holder"
+      },
+      {
+       "address": "0x7f3acd2c3000",
+       "sha256": "096de62d69d1c4de0b49a9e18aa8374340cc4f21da250869a2f8c7fd836fbddb",
+       "zero": false,
+       "copies": [
+        {
+         "pid": 87,
+         "comm": "restore-pager",
+         "address": "0x101c000",
+         "frame": "0x61b0000"
+        }
+       ],
+       "origin": "holder"
+      },
+      {
+       "address": "0x7f3acd2c4000",
+       "sha256": "96372a3708516f80fa608a2f0a1b1138a7267fac0e323de63ddb5fa0afc74fe4",
+       "zero": false,
+       "copies": [
+        {
+         "pid": 87,
+         "comm": "restore-pager",
+         "address": "0x101d000",
+         "frame": "0x61b2000"
+        }
+       ],
+       "origin": "holder"
+      },
+      {
+       "address": "0x7f3acd2c5000",
+       "sha256": "ced67f5ea30eee8273672f9a520217ba3ca78d54fa0cfe49e44ffe8fe15f80e9",
+       "zero": false,
+       "copies": [
+        {
+         "pid": 87,
+         "comm": "restore-pager",
+         "address": "0x101e000",
+         "frame": "0x61b4000"
+        }
+       ],
+       "origin": "holder"
+      },
+      {
+       "address": "0x7f3acd2c6000",
+       "sha256": "3ad3183e044cd53387fe98765ccdf19c6d2f9ddb4ac41319ec33c78284ec8ed4",
+       "zero": false,
+       "copies": [
+        {
+         "pid": 87,
+         "comm": "restore-pager",
+         "address": "0x101f000",
+         "frame": "0x61b6000"
+        }
+       ],
+       "origin": "holder"
+      }
+     ],
+     "vma": "0xffff8bb6c2abfda8",
      "evidence": [
       {
        "field": "task_struct.mm",
-       "at": "0xffff8dcec2acb8e0",
-       "value": "0xffff8dcec105a880"
+       "at": "0xffff8bb6c2acb8e0",
+       "value": "0xffff8bb6c1059b00"
       },
       {
        "field": "vm_area_struct.vm_mm",
-       "at": "0xffff8dcec2abf438",
-       "value": "0xffff8dcec105a880"
+       "at": "0xffff8bb6c2abfdb8",
+       "value": "0xffff8bb6c1059b00"
       },
       {
        "field": "vm_area_struct.vm_flags",
-       "at": "0xffff8dcec2abf448",
+       "at": "0xffff8bb6c2abfdc8",
        "value": "0x8100273"
       },
       {
        "field": "vm_area_struct.vm_userfaultfd_ctx.ctx",
-       "at": "0xffff8dcec2abf4b8",
-       "value": "0xffff8dcec2a3a600"
+       "at": "0xffff8bb6c2abfe38",
+       "value": "0xffff8bb6c2aa0a80"
       },
       {
        "field": "userfaultfd_ctx.mm",
-       "at": "0xffff8dcec2a3a678",
-       "value": "0xffff8dcec105a880"
+       "at": "0xffff8bb6c2aa0af8",
+       "value": "0xffff8bb6c1059b00"
       }
      ]
     }
@@ -412,68 +1016,68 @@
      "tid": 87,
      "comm": "restore-pager",
      "uid": 0,
-     "task": "0xffff8dcec28fe000",
+     "task": "0xffff8bb6c28cb000",
      "in_task_list": true,
      "fd": 4,
-     "file": "0xffff8dcec2a82a00",
-     "table": "0xffff8dcec2867b80",
+     "file": "0xffff8bb6c2aa1e00",
+     "table": "0xffff8bb6c28662c0",
      "table_shared": false,
      "evidence": [
       {
        "field": "task_struct.files",
-       "at": "0xffff8dcec28febe8",
-       "value": "0xffff8dcec2867b80"
+       "at": "0xffff8bb6c28cbbe8",
+       "value": "0xffff8bb6c28662c0"
       },
       {
        "field": "files_struct.fdt->fd[4]",
-       "at": "0xffff8dcec2867c40",
-       "value": "0xffff8dcec2a82a00"
+       "at": "0xffff8bb6c2866380",
+       "value": "0xffff8bb6c2aa1e00"
       },
       {
        "field": "file.f_op",
-       "at": "0xffff8dcec2a82a28",
-       "value": "0xffffffffa8c41ac0"
+       "at": "0xffff8bb6c2aa1e28",
+       "value": "0xffffffff85c41ac0"
       },
       {
        "field": "file.private_data",
-       "at": "0xffff8dcec2a82ac8",
-       "value": "0xffff8dcec2a3a600"
+       "at": "0xffff8bb6c2aa1ec8",
+       "value": "0xffff8bb6c2aa0a80"
       }
      ],
      "role": "waiting",
      "waiting_via": "epoll"
     },
     {
-     "pid": 88,
-     "tid": 88,
+     "pid": 89,
+     "tid": 89,
      "comm": "restored-guest",
      "uid": 0,
-     "task": "0xffff8dcec2acb000",
+     "task": "0xffff8bb6c2acb000",
      "in_task_list": true,
      "fd": 3,
-     "file": "0xffff8dcec2a82a00",
-     "table": "0xffff8dcec2866b00",
+     "file": "0xffff8bb6c2aa1e00",
+     "table": "0xffff8bb6c2867080",
      "table_shared": true,
      "evidence": [
       {
        "field": "task_struct.files",
-       "at": "0xffff8dcec2acbbe8",
-       "value": "0xffff8dcec2866b00"
+       "at": "0xffff8bb6c2acbbe8",
+       "value": "0xffff8bb6c2867080"
       },
       {
        "field": "files_struct.fdt->fd[3]",
-       "at": "0xffff8dcec2866bb8",
-       "value": "0xffff8dcec2a82a00"
+       "at": "0xffff8bb6c2867138",
+       "value": "0xffff8bb6c2aa1e00"
       },
       {
        "field": "file.f_op",
-       "at": "0xffff8dcec2a82a28",
-       "value": "0xffffffffa8c41ac0"
+       "at": "0xffff8bb6c2aa1e28",
+       "value": "0xffffffff85c41ac0"
       },
       {
        "field": "file.private_data",
-       "at": "0xffff8dcec2a82ac8",
-       "value": "0xffff8dcec2a3a600"
+       "at": "0xffff8bb6c2aa1ec8",
+       "value": "0xffff8bb6c2aa0a80"
       }
      ],
      "role": "potential",
@@ -491,43 +1095,44 @@
       "tid": 87,
       "comm": "restore-pager",
       "uid": 0,
-      "task": "0xffff8dcec28fe000",
+      "task": "0xffff8bb6c28cb000",
       "in_task_list": true
      },
      "evidence": [
       {
        "field": "wait_queue_entry.func",
-       "at": "0xffff8dcec2a9a1a0",
-       "value": "0xffffffffa7fa7ea0"
+       "at": "0xffff8bb6c2a98de0",
+       "value": "0xffffffff84fa7ea0"
       },
       {
        "field": "wait_queue_entry.private",
-       "at": "0xffff8dcec2a9a198",
+       "at": "0xffff8bb6c2a98dd8",
        "value": "0x0"
       },
       {
        "field": "eppoll_entry.base",
-       "at": "0xffff8dcec2a9a188",
-       "value": "0xffff8dcec273cd80"
+       "at": "0xffff8bb6c2a98dc8",
+       "value": "0xffff8bb6c273c080"
       },
       {
        "field": "epitem.ffd.file",
-       "at": "0xffff8dcec273cdb0",
-       "value": "0xffff8dcec2a82a00"
+       "at": "0xffff8bb6c273c0b0",
+       "value": "0xffff8bb6c2aa1e00"
       },
       {
        "field": "epitem.ep",
-       "at": "0xffff8dcec273cdc8",
-       "value": "0xffff8dcec28f3c00"
+       "at": "0xffff8bb6c273c0c8",
+       "value": "0xffff8bb6c28f3400"
       },
       {
        "field": "wait_queue_entry.private",
-       "at": "0xffffd3d9405ebe08",
-       "value": "0xffff8dcec28fe000"
+       "at": "0xffffd272805ebc10",
+       "value": "0xffff8bb6c28cb000"
       }
      ]
     }
    ],
+   "withheld": null,
    "accounting": {
     "file_refs_kernel": 2,
     "file_refs_found": 2,
@@ -535,20 +1140,19 @@
     "context_refs_found": 1,
     "complete": true
    },
-   "withheld": null,
    "relation": "shared",
-   "summary": "Page faults of restored-guest (88) can be answered by itself and by restore-pager (87)"
+   "summary": "Page faults of restored-guest (89) can be answered by itself and by restore-pager (87)"
   },
   {
-   "address": "0xffff8dcec2a3a900",
-   "mm": "0xffff8dcec1059b00",
+   "address": "0xffff8bb6c2aa0c00",
+   "mm": "0xffff8bb6c105ad00",
    "features": [],
    "api_ready": true,
    "user_mode_only": false,
    "released": false,
    "refcount": 1,
    "files": {
-    "0xffff8dcec2a82900": {
+    "0xffff8bb6c2aa1f00": {
      "f_count": 3
     }
    },
@@ -558,45 +1162,46 @@
      "tid": 86,
      "comm": "fd-closed",
      "uid": 0,
-     "task": "0xffff8dcec28f8000",
+     "task": "0xffff8bb6c28ce000",
      "in_task_list": true
     }
    ],
    "ranges": [
     {
-     "start": "0x7f7db1aa5000",
-     "end": "0x7f7db1aaa000",
+     "start": "0x7f3acd2c2000",
+     "end": "0x7f3acd2c7000",
      "pages": 5,
      "resident_pages": 0,
      "modes": [
       "missing"
      ],
-     "vma": "0xffff8dcec2abf1c8",
+     "supplied": [],
+     "vma": "0xffff8bb6c2abf260",
      "evidence": [
       {
        "field": "task_struct.mm",
-       "at": "0xffff8dcec28f88e0",
-       "value": "0xffff8dcec1059b00"
+       "at": "0xffff8bb6c28ce8e0",
+       "value": "0xffff8bb6c105ad00"
       },
       {
        "field": "vm_area_struct.vm_mm",
-       "at": "0xffff8dcec2abf1d8",
-       "value": "0xffff8dcec1059b00"
+       "at": "0xffff8bb6c2abf270",
+       "value": "0xffff8bb6c105ad00"
       },
       {
        "field": "vm_area_struct.vm_flags",
-       "at": "0xffff8dcec2abf1e8",
+       "at": "0xffff8bb6c2abf280",
        "value": "0x8100273"
       },
       {
        "field": "vm_area_struct.vm_userfaultfd_ctx.ctx",
-       "at": "0xffff8dcec2abf258",
-       "value": "0xffff8dcec2a3a900"
+       "at": "0xffff8bb6c2abf2f0",
+       "value": "0xffff8bb6c2aa0c00"
       },
       {
        "field": "userfaultfd_ctx.mm",
-       "at": "0xffff8dcec2a3a978",
-       "value": "0xffff8dcec1059b00"
+       "at": "0xffff8bb6c2aa0c78",
+       "value": "0xffff8bb6c105ad00"
       }
      ]
     }
@@ -607,104 +1212,104 @@
      "tid": 85,
      "comm": "holder-one",
      "uid": 0,
-     "task": "0xffff8dcec28fc800",
+     "task": "0xffff8bb6c28cc800",
      "in_task_list": true,
      "fd": 4,
-     "file": "0xffff8dcec2a82900",
-     "table": "0xffff8dcec11e3600",
+     "file": "0xffff8bb6c2aa1f00",
+     "table": "0xffff8bb6c11e2580",
      "table_shared": false,
      "evidence": [
       {
        "field": "task_struct.files",
-       "at": "0xffff8dcec28fd3e8",
-       "value": "0xffff8dcec11e3600"
+       "at": "0xffff8bb6c28cd3e8",
+       "value": "0xffff8bb6c11e2580"
       },
       {
        "field": "files_struct.fdt->fd[4]",
-       "at": "0xffff8dcec11e36c0",
-       "value": "0xffff8dcec2a82900"
+       "at": "0xffff8bb6c11e2640",
+       "value": "0xffff8bb6c2aa1f00"
       },
       {
        "field": "file.f_op",
-       "at": "0xffff8dcec2a82928",
-       "value": "0xffffffffa8c41ac0"
+       "at": "0xffff8bb6c2aa1f28",
+       "value": "0xffffffff85c41ac0"
       },
       {
        "field": "file.private_data",
-       "at": "0xffff8dcec2a829c8",
-       "value": "0xffff8dcec2a3a900"
+       "at": "0xffff8bb6c2aa1fc8",
+       "value": "0xffff8bb6c2aa0c00"
       }
      ],
      "role": "potential",
      "waiting_via": null
     },
     {
-     "pid": 90,
-     "tid": 90,
+     "pid": 91,
+     "tid": 91,
      "comm": "holder-two",
      "uid": 0,
-     "task": "0xffff8dcec2ac9800",
+     "task": "0xffff8bb6c2ac9800",
      "in_task_list": true,
      "fd": 3,
-     "file": "0xffff8dcec2a82900",
-     "table": "0xffff8dcec28662c0",
+     "file": "0xffff8bb6c2aa1f00",
+     "table": "0xffff8bb6c28678c0",
      "table_shared": false,
      "evidence": [
       {
        "field": "task_struct.files",
-       "at": "0xffff8dcec2aca3e8",
-       "value": "0xffff8dcec28662c0"
+       "at": "0xffff8bb6c2aca3e8",
+       "value": "0xffff8bb6c28678c0"
       },
       {
        "field": "files_struct.fdt->fd[3]",
-       "at": "0xffff8dcec2866378",
-       "value": "0xffff8dcec2a82900"
+       "at": "0xffff8bb6c2867978",
+       "value": "0xffff8bb6c2aa1f00"
       },
       {
        "field": "file.f_op",
-       "at": "0xffff8dcec2a82928",
-       "value": "0xffffffffa8c41ac0"
+       "at": "0xffff8bb6c2aa1f28",
+       "value": "0xffffffff85c41ac0"
       },
       {
        "field": "file.private_data",
-       "at": "0xffff8dcec2a829c8",
-       "value": "0xffff8dcec2a3a900"
+       "at": "0xffff8bb6c2aa1fc8",
+       "value": "0xffff8bb6c2aa0c00"
       }
      ],
      "role": "potential",
      "waiting_via": null
     },
     {
-     "pid": 90,
-     "tid": 90,
+     "pid": 91,
+     "tid": 91,
      "comm": "holder-two",
      "uid": 0,
-     "task": "0xffff8dcec2ac9800",
+     "task": "0xffff8bb6c2ac9800",
      "in_task_list": true,
      "fd": 4,
-     "file": "0xffff8dcec2a82900",
-     "table": "0xffff8dcec28662c0",
+     "file": "0xffff8bb6c2aa1f00",
+     "table": "0xffff8bb6c28678c0",
      "table_shared": false,
      "evidence": [
       {
        "field": "task_struct.files",
-       "at": "0xffff8dcec2aca3e8",
-       "value": "0xffff8dcec28662c0"
+       "at": "0xffff8bb6c2aca3e8",
+       "value": "0xffff8bb6c28678c0"
       },
       {
        "field": "files_struct.fdt->fd[4]",
-       "at": "0xffff8dcec2866380",
-       "value": "0xffff8dcec2a82900"
+       "at": "0xffff8bb6c2867980",
+       "value": "0xffff8bb6c2aa1f00"
       },
       {
        "field": "file.f_op",
-       "at": "0xffff8dcec2a82928",
-       "value": "0xffffffffa8c41ac0"
+       "at": "0xffff8bb6c2aa1f28",
+       "value": "0xffffffff85c41ac0"
       },
       {
        "field": "file.private_data",
-       "at": "0xffff8dcec2a829c8",
-       "value": "0xffff8dcec2a3a900"
+       "at": "0xffff8bb6c2aa1fc8",
+       "value": "0xffff8bb6c2aa0c00"
       }
      ],
      "role": "potential",
@@ -715,6 +1320,7 @@
    "faults": [],
    "events": [],
    "waiters": [],
+   "withheld": null,
    "accounting": {
     "file_refs_kernel": 3,
     "file_refs_found": 3,
@@ -722,365 +1328,8 @@
     "context_refs_found": 1,
     "complete": true
    },
-   "withheld": null,
    "relation": "cross-process",
-   "summary": "Page faults of fd-closed (86) can be answered only from outside, by holder-one (85), holder-two (90)"
-  },
-  {
-   "address": "0xffff8dcec2a3ac00",
-   "mm": "0xffff8dcec1058d80",
-   "features": [],
-   "api_ready": true,
-   "user_mode_only": false,
-   "released": false,
-   "refcount": 2,
-   "files": {
-    "0xffff8dcec2a82300": {
-     "f_count": 2
-    }
-   },
-   "targets": [
-    {
-     "pid": 83,
-     "tid": 83,
-     "comm": "shared-target",
-     "uid": 0,
-     "task": "0xffff8dcec28c9800",
-     "in_task_list": true
-    }
-   ],
-   "ranges": [
-    {
-     "start": "0x7f7db1a9a000",
-     "end": "0x7f7db1aaa000",
-     "pages": 16,
-     "resident_pages": 2,
-     "modes": [
-      "missing"
-     ],
-     "vma": "0xffff8dcec2a9ec78",
-     "evidence": [
-      {
-       "field": "task_struct.mm",
-       "at": "0xffff8dcec28ca0e0",
-       "value": "0xffff8dcec1058d80"
-      },
-      {
-       "field": "vm_area_struct.vm_mm",
-       "at": "0xffff8dcec2a9ec88",
-       "value": "0xffff8dcec1058d80"
-      },
-      {
-       "field": "vm_area_struct.vm_flags",
-       "at": "0xffff8dcec2a9ec98",
-       "value": "0x8100273"
-      },
-      {
-       "field": "vm_area_struct.vm_userfaultfd_ctx.ctx",
-       "at": "0xffff8dcec2a9ed08",
-       "value": "0xffff8dcec2a3ac00"
-      },
-      {
-       "field": "userfaultfd_ctx.mm",
-       "at": "0xffff8dcec2a3ac78",
-       "value": "0xffff8dcec1058d80"
-      }
-     ]
-    }
-   ],
-   "holders": [
-    {
-     "pid": 82,
-     "tid": 82,
-     "comm": "shared-pager",
-     "uid": 0,
-     "task": "0xffff8dcec28c8000",
-     "in_task_list": true,
-     "fd": 4,
-     "file": "0xffff8dcec2a82300",
-     "table": "0xffff8dcec11e2580",
-     "table_shared": false,
-     "evidence": [
-      {
-       "field": "task_struct.files",
-       "at": "0xffff8dcec28c8be8",
-       "value": "0xffff8dcec11e2580"
-      },
-      {
-       "field": "files_struct.fdt->fd[4]",
-       "at": "0xffff8dcec11e2640",
-       "value": "0xffff8dcec2a82300"
-      },
-      {
-       "field": "file.f_op",
-       "at": "0xffff8dcec2a82328",
-       "value": "0xffffffffa8c41ac0"
-      },
-      {
-       "field": "file.private_data",
-       "at": "0xffff8dcec2a823c8",
-       "value": "0xffff8dcec2a3ac00"
-      }
-     ],
-     "role": "waiting",
-     "waiting_via": "read"
-    },
-    {
-     "pid": 83,
-     "tid": 83,
-     "comm": "shared-target",
-     "uid": 0,
-     "task": "0xffff8dcec28c9800",
-     "in_task_list": true,
-     "fd": 3,
-     "file": "0xffff8dcec2a82300",
-     "table": "0xffff8dcec11e3340",
-     "table_shared": true,
-     "evidence": [
-      {
-       "field": "task_struct.files",
-       "at": "0xffff8dcec28ca3e8",
-       "value": "0xffff8dcec11e3340"
-      },
-      {
-       "field": "files_struct.fdt->fd[3]",
-       "at": "0xffff8dcec11e33f8",
-       "value": "0xffff8dcec2a82300"
-      },
-      {
-       "field": "file.f_op",
-       "at": "0xffff8dcec2a82328",
-       "value": "0xffffffffa8c41ac0"
-      },
-      {
-       "field": "file.private_data",
-       "at": "0xffff8dcec2a823c8",
-       "value": "0xffff8dcec2a3ac00"
-      }
-     ],
-     "role": "potential",
-     "waiting_via": null
-    }
-   ],
-   "in_flight": [],
-   "faults": [
-    {
-     "address": "0x7f7db1a9c000",
-     "access": "read",
-     "reason": "missing",
-     "state": "read",
-     "thread": {
-      "pid": 83,
-      "tid": 91,
-      "comm": "fault-thread",
-      "uid": 0,
-      "task": "0xffff8dcec2ace000",
-      "in_task_list": true
-     },
-     "evidence": [
-      {
-       "field": "userfaultfd_ctx.fault_wqh entry",
-       "at": "0xffffd3d94060bd90",
-       "value": "0xffff8dcec2a3ac00"
-      },
-      {
-       "field": "wait_queue_entry.private",
-       "at": "0xffffd3d94060bd70",
-       "value": "0xffff8dcec2ace000"
-      },
-      {
-       "field": "userfaultfd_wait_queue.msg.arg.pagefault.address",
-       "at": "0xffffd3d94060bd58",
-       "value": "0x7f7db1a9c000"
-      }
-     ]
-    }
-   ],
-   "events": [],
-   "waiters": [
-    {
-     "via": "read",
-     "thread": {
-      "pid": 82,
-      "tid": 82,
-      "comm": "shared-pager",
-      "uid": 0,
-      "task": "0xffff8dcec28c8000",
-      "in_task_list": true
-     },
-     "evidence": [
-      {
-       "field": "wait_queue_entry.func",
-       "at": "0xffffd3d9405c3b50",
-       "value": "0xffffffffa7cd3cd0"
-      },
-      {
-       "field": "wait_queue_entry.private",
-       "at": "0xffffd3d9405c3b48",
-       "value": "0xffff8dcec28c8000"
-      }
-     ]
-    }
-   ],
-   "accounting": {
-    "file_refs_kernel": 2,
-    "file_refs_found": 2,
-    "context_refs_kernel": 2,
-    "context_refs_found": 2,
-    "complete": true
-   },
-   "withheld": null,
-   "relation": "shared",
-   "summary": "Page faults of shared-target (83) can be answered by itself and by shared-pager (82); 1 thread frozen on a fault"
-  },
-  {
-   "address": "0xffff8dcec2a3ad80",
-   "mm": "0xffff8dcec1058480",
-   "features": [],
-   "api_ready": true,
-   "user_mode_only": false,
-   "released": false,
-   "refcount": 1,
-   "files": {
-    "0xffff8dcec27d3800": {
-     "f_count": 2
-    }
-   },
-   "targets": [
-    {
-     "pid": 81,
-     "tid": 81,
-     "comm": "self-handled",
-     "uid": 0,
-     "task": "0xffff8dcec2ac3000",
-     "in_task_list": true
-    }
-   ],
-   "ranges": [
-    {
-     "start": "0x7f7db1aa2000",
-     "end": "0x7f7db1aaa000",
-     "pages": 8,
-     "resident_pages": 4,
-     "modes": [
-      "missing"
-     ],
-     "vma": "0xffff8dcec2a4f130",
-     "evidence": [
-      {
-       "field": "task_struct.mm",
-       "at": "0xffff8dcec2ac38e0",
-       "value": "0xffff8dcec1058480"
-      },
-      {
-       "field": "vm_area_struct.vm_mm",
-       "at": "0xffff8dcec2a4f140",
-       "value": "0xffff8dcec1058480"
-      },
-      {
-       "field": "vm_area_struct.vm_flags",
-       "at": "0xffff8dcec2a4f150",
-       "value": "0x8100273"
-      },
-      {
-       "field": "vm_area_struct.vm_userfaultfd_ctx.ctx",
-       "at": "0xffff8dcec2a4f1c0",
-       "value": "0xffff8dcec2a3ad80"
-      },
-      {
-       "field": "userfaultfd_ctx.mm",
-       "at": "0xffff8dcec2a3adf8",
-       "value": "0xffff8dcec1058480"
-      }
-     ]
-    }
-   ],
-   "holders": [
-    {
-     "pid": 81,
-     "tid": 81,
-     "comm": "self-handled",
-     "uid": 0,
-     "task": "0xffff8dcec2ac3000",
-     "in_task_list": true,
-     "fd": 3,
-     "file": "0xffff8dcec27d3800",
-     "table": "0xffff8dcec11e2000",
-     "table_shared": true,
-     "evidence": [
-      {
-       "field": "task_struct.files",
-       "at": "0xffff8dcec2ac3be8",
-       "value": "0xffff8dcec11e2000"
-      },
-      {
-       "field": "files_struct.fdt->fd[3]",
-       "at": "0xffff8dcec11e20b8",
-       "value": "0xffff8dcec27d3800"
-      },
-      {
-       "field": "file.f_op",
-       "at": "0xffff8dcec27d3828",
-       "value": "0xffffffffa8c41ac0"
-      },
-      {
-       "field": "file.private_data",
-       "at": "0xffff8dcec27d38c8",
-       "value": "0xffff8dcec2a3ad80"
-      }
-     ],
-     "role": "waiting",
-     "waiting_via": "poll"
-    }
-   ],
-   "in_flight": [],
-   "faults": [],
-   "events": [],
-   "waiters": [
-    {
-     "via": "poll",
-     "thread": {
-      "pid": 81,
-      "tid": 89,
-      "comm": "self-poller",
-      "uid": 0,
-      "task": "0xffff8dcec2ac8000",
-      "in_task_list": true
-     },
-     "evidence": [
-      {
-       "field": "wait_queue_entry.func",
-       "at": "0xffffd3d9405f3c20",
-       "value": "0xffffffffa7f65530"
-      },
-      {
-       "field": "wait_queue_entry.private",
-       "at": "0xffffd3d9405f3c18",
-       "value": "0xffffd3d9405f3bd0"
-      },
-      {
-       "field": "poll_table_entry.filp",
-       "at": "0xffffd3d9405f3c00",
-       "value": "0xffff8dcec27d3800"
-      },
-      {
-       "field": "poll_wqueues.polling_task",
-       "at": "0xffffd3d9405f3be8",
-       "value": "0xffff8dcec2ac8000"
-      }
-     ]
-    }
-   ],
-   "accounting": {
-    "file_refs_kernel": 2,
-    "file_refs_found": 2,
-    "context_refs_kernel": 1,
-    "context_refs_found": 1,
-    "complete": true
-   },
-   "withheld": null,
-   "relation": "same-process",
-   "summary": "self-handled (81) can answer its own page faults"
+   "summary": "Page faults of fd-closed (86) can be answered only from outside, by holder-one (85), holder-two (91)"
   }
  ],
  "unknowns": []

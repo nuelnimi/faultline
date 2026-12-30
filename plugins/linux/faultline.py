@@ -15,12 +15,17 @@ The kernel still has to know. This plugin follows its references:
     userfaultfd_ctx wait queues -> task_struct           (frozen / waiting now)
     socket -> sk_buff -> scm_fp_list -> file   -> userfaultfd_ctx  (in transit)
 
-and then checks the kernel's own reference counts against what it found, so a
+With --pages it also looks at what was supplied: for each page that has arrived
+in a registered range, it searches every process for the same 4096 bytes, which
+shows whether the process in control still holds the original.
+
+It then checks the kernel's own reference counts against what it found, so a
 reference that was missed is reported instead of silently omitted.
 
 Everything is keyed on kernel object addresses. Names and PIDs are labels only.
 """
 
+import hashlib
 import json
 import logging
 import re
@@ -113,6 +118,7 @@ class _Walker:
         self.contexts: Dict[int, Dict[str, Any]] = {}
         self.ctx_objs: Dict[int, Obj] = {}
         self.epolls: Dict[int, List[Dict[str, Any]]] = {}  # eventpoll -> who has it open
+        self.spaces: List[Tuple[Obj, List[Dict[str, Any]]]] = []  # one task per mm, its users
 
     # -- small helpers -----------------------------------------------------
 
@@ -344,6 +350,7 @@ class _Walker:
         self._check_task_list(threads)
         for mm, task in mms:
             self._walk_mappings(task, mm, seen_mm[mm])
+            self.spaces.append((task, seen_mm[mm]))
         sockets: Dict[int, List[Dict[str, Any]]] = {}
         for files, task in tables:
             self._walk_descriptors(task, files, seen_files[files], sockets)
@@ -447,6 +454,7 @@ class _Walker:
                 "pages": pages,
                 "resident_pages": self._resident(task, start, pages),
                 "modes": modes or ["unknown"],
+                "supplied": None,
                 "vma": self._hex(vma.vol.offset),
                 "evidence": [
                     self._step(task, "mm"),
@@ -731,7 +739,7 @@ class _Walker:
 
     # -- pass 3: reconcile and state only what follows ---------------------
 
-    def finish(self) -> List[Dict[str, Any]]:
+    def finish(self) -> None:
         by_mm: Dict[str, List[Dict[str, Any]]] = {}
         for address, info in self.tasks.items():
             if not info["in_task_list"]:
@@ -755,7 +763,110 @@ class _Walker:
                 holder["waiting_via"] = via
             record["relation"] = self._relation(record)
             record["summary"] = self._summary(record)
-        return sorted(self.contexts.values(), key=lambda r: int(r["address"], 16))
+
+    # -- optional: where the supplied bytes came from ----------------------
+
+    def _user_pages(self, task: Obj) -> Iterable[Tuple[int, str, int]]:
+        """(virtual address, layer name, frame offset) of every present user page."""
+        name = task.add_process_layer()
+        if not name:
+            return
+        size = self.layer.page_size
+        for start, length, frame, _, below in self.context.layers[name].mapping(
+            0, 1 << 47, ignore_errors=True
+        ):
+            for step in range(0, length, size):
+                yield start + step, below, frame + step
+
+    def trace_pages(self) -> None:
+        """Search every process for the bytes of each supplied page.
+
+        A handler supplies a page by having the kernel copy it out of its own
+        memory, so the original often survives there. Equal bytes prove equal
+        content, not who copied whom, and the result is worded accordingly. All
+        other processes are searched too: a match only points at the handler if
+        nobody else has the same page.
+        """
+        size = self.layer.page_size
+        wanted: Dict[bytes, List[Tuple[Dict[str, Any], int, int]]] = {}
+        for record in self.contexts.values():
+            owners = {t["pid"] for t in record["targets"]}
+            for r in record["ranges"]:
+                r["supplied"] = []
+                task = next((t for t, users in self.spaces if owners & {u["pid"] for u in users}), None)
+                if task is None or r["resident_pages"] is None:
+                    r["supplied"] = None
+                    continue
+                layer = self.context.layers[task.add_process_layer()]
+                for address in range(int(r["start"], 16), int(r["end"], 16), size):
+                    if not layer.is_valid(address, size):
+                        continue
+                    data = layer.read(address, size)
+                    page = {
+                        "address": f"{address:#x}",
+                        "sha256": hashlib.sha256(data).hexdigest(),
+                        "zero": not any(data),
+                        "copies": [],
+                    }
+                    r["supplied"].append(page)
+                    if not page["zero"]:
+                        wanted.setdefault(data, []).append((page, min(owners), address))
+        if not wanted:
+            return
+        frames: Dict[Tuple[str, int], Optional[bytes]] = {}  # shared frames are read once
+        for task, users in self.spaces:
+            try:
+                for address, below, frame in self._user_pages(task):
+                    if (below, frame) not in frames:
+                        try:
+                            data = self.context.layers[below].read(frame, size)
+                        except exceptions.InvalidAddressException:
+                            data = b""
+                        frames[(below, frame)] = data if data in wanted else None
+                    found = frames[(below, frame)]
+                    for page, owner, own_address in wanted[found] if found else ():
+                        if address == own_address and owner in {u["pid"] for u in users}:
+                            continue  # the supplied page itself
+                        page["copies"].append(
+                            {
+                                "pid": users[0]["pid"],
+                                "comm": users[0]["comm"],
+                                "address": f"{address:#x}",
+                                "frame": f"{frame:#x}",
+                            }
+                        )
+            except exceptions.InvalidAddressException:
+                self._unknown("page search", task.vol.offset, f"PID {users[0]['pid']}: search incomplete")
+        for record in self.contexts.values():
+            holders = {h["pid"] for h in record["holders"]}
+            for r in record["ranges"]:
+                for page in r["supplied"] or []:
+                    pids = {c["pid"] for c in page["copies"]}
+                    page["origin"] = (
+                        "zero" if page["zero"]
+                        else "no-copy" if not pids
+                        else "holder" if pids <= holders
+                        else "elsewhere" if not pids & holders
+                        else "ambiguous"
+                    )  # fmt: skip
+
+    def supplied_bytes(self, record: Dict[str, Any]) -> Iterable[Tuple[str, bytes]]:
+        """Resident contents of each registered range, one run of pages at a time."""
+        owners = {t["pid"] for t in record["targets"]}
+        task = next((t for t, users in self.spaces if owners & {u["pid"] for u in users}), None)
+        name = task.add_process_layer() if task is not None else None
+        if not name:
+            return
+        layer, size = self.context.layers[name], self.layer.page_size
+        for r in record["ranges"]:
+            begin, data = 0, b""
+            for address in range(int(r["start"], 16), int(r["end"], 16) + size, size):
+                if address < int(r["end"], 16) and layer.is_valid(address, size):
+                    begin = begin if data else address
+                    data += layer.read(address, size)
+                elif data:
+                    yield f"pid.{min(owners)}.uffd.{begin:#x}.dmp", data
+                    data = b""
 
     def _account(self, record: Dict[str, Any]) -> Dict[str, Any]:
         """Compare the kernel's reference counts with the references found.
@@ -857,7 +968,7 @@ class FaultLine(interfaces.plugins.PluginInterface):
     """Shows which processes can control the page faults of others (userfaultfd)."""
 
     _required_framework_version = (2, 0, 0)
-    _version = (1, 0, 0)
+    _version = (1, 1, 0)
 
     @classmethod
     def get_requirements(cls) -> List[interfaces.configuration.RequirementInterface]:
@@ -875,6 +986,18 @@ class FaultLine(interfaces.plugins.PluginInterface):
                 optional=True,
             ),
             requirements.BooleanRequirement(
+                name="pages",
+                description="Search every process for the contents of each supplied page",
+                default=False,
+                optional=True,
+            ),
+            requirements.BooleanRequirement(
+                name="dump",
+                description="Save the contents of the registered ranges to files",
+                default=False,
+                optional=True,
+            ),
+            requirements.BooleanRequirement(
                 name="graph",
                 description="Also write the full evidence graph to faultline.json",
                 default=False,
@@ -884,13 +1007,24 @@ class FaultLine(interfaces.plugins.PluginInterface):
 
     @classmethod
     def build_graph(
-        cls, context: interfaces.context.ContextInterface, module_name: str
+        cls, context: interfaces.context.ContextInterface, module_name: str, pages: bool = False
     ) -> Dict[str, Any]:
         """The canonical result; the table and the JSON are both views of it."""
+        return cls._describe(cls._walk(context, module_name, pages))
+
+    @staticmethod
+    def _walk(context, module_name: str, pages: bool) -> _Walker:
         walker = _Walker(context, module_name)
         walker.walk_tasks()
         walker.walk_queues()
-        contexts = walker.finish()
+        walker.finish()
+        if pages:
+            walker.trace_pages()
+        return walker
+
+    @classmethod
+    def _describe(cls, walker: _Walker) -> Dict[str, Any]:
+        contexts = sorted(walker.contexts.values(), key=lambda r: int(r["address"], 16))
         return {
             "schema": SCHEMA,
             "plugin_version": ".".join(map(str, cls._version)),
@@ -906,6 +1040,19 @@ class FaultLine(interfaces.plugins.PluginInterface):
         people = record["targets"] + record["holders"]
         people += [r for f in record["in_flight"] for r in f["receivers"]]
         return any(p["pid"] in pids for p in people)
+
+    @staticmethod
+    def _origin(page: Dict[str, Any]) -> str:
+        where = ", ".join(f"{c['comm']} ({c['pid']}) at {c['address']}" for c in page["copies"][:4])
+        if len(page["copies"]) > 4:
+            where += f" and {len(page['copies']) - 4} more"
+        return {
+            "zero": "empty page; nothing to trace",
+            "no-copy": "no other process has these bytes",
+            "holder": f"same bytes in {where}, and in no process outside its holders",
+            "elsewhere": f"same bytes in {where}, which holds no descriptor",
+            "ambiguous": f"same bytes in several processes: {where}",
+        }[page["origin"]]
 
     def _generator(self, graph: Dict[str, Any]):
         na = renderers.NotApplicableValue()
@@ -933,6 +1080,9 @@ class FaultLine(interfaces.plugins.PluginInterface):
                 resident = "?" if r["resident_pages"] is None else r["resident_pages"]
                 yield row(1, "range", r["vma"], f"{resident} of {r['pages']} pages present",
                           start=r["start"], end=r["end"], mode="+".join(r["modes"]))  # fmt: skip
+                for page in r["supplied"] or []:
+                    yield row(2, "page", None, self._origin(page), (page["copies"] or [None])[0],
+                              start=page["address"], mode=page["origin"])  # fmt: skip
             for h in c["holders"]:
                 text = "potential handler"
                 if h["waiting_via"]:
@@ -967,10 +1117,16 @@ class FaultLine(interfaces.plugins.PluginInterface):
             yield row(0, "unknown", u["address"], f"{u['what']}: {u['why']}")
 
     def run(self) -> renderers.TreeGrid:
-        graph = self.build_graph(self.context, self.config["kernel"])
+        walker = self._walk(self.context, self.config["kernel"], bool(self.config.get("pages")))
+        graph = self._describe(walker)
         pids = self.config.get("pid")
         if pids:
             graph["contexts"] = [c for c in graph["contexts"] if self._involves(c, pids)]
+        if self.config.get("dump"):
+            for record in graph["contexts"]:
+                for name, data in walker.supplied_bytes(record):
+                    with self.open(name) as handle:
+                        handle.write(data)
         if self.config.get("graph"):
             with self.open("faultline.json") as handle:
                 handle.write((json.dumps(graph, indent=1) + "\n").encode())

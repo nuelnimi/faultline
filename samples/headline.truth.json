@@ -1,29 +1,47 @@
 {
  "set": "headline",
- "image_sha256": "1ecec215846581dee14f0a8a3344771455109324340676c4e138bde285c04906",
+ "image_sha256": "674317f05b8ed13145f2770e319ed05138e905f1740cff17628e6eb5d95b53e3",
  "mem_mib": 128,
  "acquisition": "QEMU stop + pmemsave (raw, CPUs paused)",
  "records": [
   {
    "kind": "intent",
    "scenario": "C",
-   "target_pid": 131,
-   "start": 139625722204160,
-   "end": 139625722269696,
+   "target_pid": 135,
+   "start": 139999037861888,
+   "end": 139999037927424,
    "missing": 1,
    "wp": 0,
    "minor": 0
   },
   {
+   "kind": "supplied",
+   "pid": 134,
+   "address": 139999037861888,
+   "source": 16859136
+  },
+  {
+   "kind": "supplied",
+   "pid": 134,
+   "address": 139999037865984,
+   "source": 16863232
+  },
+  {
+   "kind": "supplied",
+   "pid": 134,
+   "address": 139999037870080,
+   "source": 16867328
+  },
+  {
    "kind": "withheld",
    "scenario": "C",
-   "reader_pid": 130,
-   "address": 139625722216448
+   "reader_pid": 134,
+   "address": 139999037874176
   },
   {
    "kind": "waiter",
    "scenario": "C",
-   "pid": 130,
+   "pid": 134,
    "via": "read"
   },
   {
@@ -32,7 +50,7 @@
   },
   {
    "kind": "holder",
-   "pid": 130,
+   "pid": 134,
    "comm": "remote-pager",
    "fd": 4,
    "same_file_group": 0,
@@ -41,16 +59,16 @@
   },
   {
    "kind": "sleeping",
-   "pid": 130,
-   "tid": 130,
+   "pid": 134,
+   "tid": 134,
    "comm": "remote-pager",
    "wchan": "userfaultfd_read_iter"
   },
   {
    "kind": "range",
-   "pid": 131,
-   "start": 139625722204160,
-   "end": 139625722269696,
+   "pid": 135,
+   "start": 139999037861888,
+   "end": 139999037927424,
    "missing": 1,
    "wp": 0,
    "minor": 0,
@@ -58,8 +76,8 @@
   },
   {
    "kind": "sleeping",
-   "pid": 131,
-   "tid": 132,
+   "pid": 135,
+   "tid": 136,
    "comm": "fault-thread",
    "wchan": "handle_userfault"
   },

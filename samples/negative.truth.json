@@ -1,6 +1,6 @@
 {
  "set": "none",
- "image_sha256": "97c0d6d97e56796e7956cf925adf41b354b467497ab44a43c41b16ae5641891f",
+ "image_sha256": "7159eb9020ab1a264980dfeebe8b11119cc1c94080de89deeb1aec64132e2d6f",
  "mem_mib": 128,
  "acquisition": "QEMU stop + pmemsave (raw, CPUs paused)",
  "records": [

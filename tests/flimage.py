@@ -32,8 +32,8 @@ class Image:
         self._read, self._valid = self.base.read, self.base.is_valid
         self.base.read, self.base.is_valid = self._patched_read, self._patched_valid
 
-    def graph(self):
-        return FaultLine.build_graph(self.context, self.module)
+    def graph(self, pages=False):
+        return FaultLine.build_graph(self.context, self.module, pages)
 
     # -- damage ------------------------------------------------------------
     def physical(self, virtual):

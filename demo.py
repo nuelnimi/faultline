@@ -76,7 +76,7 @@ def analyse(name, sums):
             raise Prerequisite("the 'vol' command was not found; run ./demo.sh")
         cmd = [vol, "-q",
                "-p", str(ROOT / "plugins"), "-s", str(ROOT / "symbols"), "-o", out,
-               "-f", str(raw), "-r", "pretty", "linux.faultline.FaultLine", "--graph"]  # fmt: skip
+               "-f", str(raw), "-r", "pretty", "linux.faultline.FaultLine", "--graph", "--pages"]  # fmt: skip
         began = time.time()
         run = subprocess.run(cmd, capture_output=True, text=True)
         seconds = time.time() - began
