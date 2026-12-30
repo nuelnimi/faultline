@@ -1,0 +1,6 @@
+// Hosts the website in site/ on Cloudflare. The plugin does not use this file.
+{
+  "name": "faultline",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./site" }
+}
