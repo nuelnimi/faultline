@@ -8,6 +8,26 @@ Linux `userfaultfd` lets a process hand over the resolution of its own page faul
 
 FaultLine recovers the relationship from the kernel's own pointers and shows every pointer it used. With `--pages` it also finds where the supplied data still sits in the memory of the process that supplied it.
 
+## Who it is for
+
+**People who investigate compromised Linux machines.** When a server behaves strangely, a responder saves its memory and runs Volatility on the image. FaultLine is the plugin to run when the question is "can another process control what this one reads?"
+
+1. **Capture.** Take a memory image with the tool you already use.
+2. **Run.** One command. The first line of the answer names both processes.
+3. **Follow up.** Look at the process in control with the other plugins, use `--dump` to save the registered memory, and use the addresses in the output as evidence in the report.
+
+**People who build forensic tools.** `--graph` writes the whole result as JSON, so a script can act on it:
+
+```python
+import json
+
+for c in json.load(open("faultline.json"))["contexts"]:
+    print(c["relation"], [t["comm"] for t in c["targets"]], [h["comm"] for h in c["holders"]])
+# cross-process ['victim-app'] ['remote-pager']
+```
+
+It is not a live monitor and does not run on the machine under investigation.
+
 ## Try it
 
 ```sh

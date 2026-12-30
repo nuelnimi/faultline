@@ -21,6 +21,12 @@ A search of the Volatility 2.28.2 source and of public GitHub code on 30 Decembe
 
 It matters for two reasons. userfaultfd is a known tool in kernel exploitation, because it can hold a thread still in the middle of a copy; that is why Linux restricts it for unprivileged users (`vm.unprivileged_userfaultfd`). It is also in everyday use for live migration, sandboxes and garbage collection. An analyst therefore needs the exact relationship, with its evidence, and not an alert.
 
+## Who uses it, and when
+
+The user is an incident responder or malware analyst with a Linux memory image and a process that does not make sense: a thread that never wakes, or a program that acted on data nobody can account for. FaultLine names the process that can supply that data, so the analyst knows where to look next. From there the usual plugins apply to that PID, `--dump` saves the registered memory for other tools, and the listed addresses go in the report as evidence. When the relationship is a legitimate one, such as a migration, the same evidence lets the analyst rule it out.
+
+Tool builders can use the result too. `--graph` writes it as JSON with a `schema` version, which is how the explorer in `site/` reads it.
+
 ## What FaultLine recovers
 
 For the headline sample:
