@@ -2,6 +2,8 @@
 
 A Volatility 3 plugin that finds which Linux process can supply another process's memory, from one memory image.
 
+**See it in action: https://faultline.feranmioladele04.workers.dev**
+
 Linux `userfaultfd` lets a process hand over the resolution of its own page faults to whoever holds a file descriptor. The descriptor can be passed to a second process and closed by the first. From then on the second process decides what the first one reads from that memory, and the first one's open files and mappings look ordinary.
 
 FaultLine recovers the relationship from the kernel's own pointers and shows every pointer it used. With `--pages` it also finds where the supplied data still sits in the memory of the process that supplied it.
@@ -23,7 +25,7 @@ headline: one process answers another's page faults, and the target shows no tra
   PASS  11 facts checked against the live kernel: 0 missed, 0 false; graph matches expected/headline.json
 ```
 
-To see it as a picture, open `site/index.html` in a browser. It works offline, holds the same results, and shows the headline machine's real memory in 3D.
+To see it as a picture, visit the [live site](https://faultline.feranmioladele04.workers.dev) or open `site/index.html` in a browser. The local copy works offline, holds the same results, and shows the headline machine's real memory in 3D.
 
 ## Use it on your own image
 
